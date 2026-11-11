@@ -2,7 +2,6 @@
 import React from 'react';
 import { useEffect, useState, useRef } from "react";
 import Slider from "../Slider";
-import { simplifiedApiResponse } from 'src/utils/utilsData';
 import { useHomePageSections } from 'src/hooks/useHomePageSections';
 
 
@@ -11,6 +10,13 @@ const Celebrity = () => {
     const [bornToday, setBornToday] = useState([]);
     const [isRendered, setIsRendered] = useState(false);
     const ref = useRef();
+
+    const today = new Date();
+    const dateToday = today.toLocaleDateString('en-us',{
+        month:'long',
+        day:"2-digit"
+    })
+
 
     const {
         data: sections,
@@ -24,20 +30,10 @@ const Celebrity = () => {
 
         if (!loading && sections && isRendered) {
 
+            const data = sections?.data;
 
-            const data = sections.data?.data?.list;
-
-
-            setBornToday(simplifiedApiResponse(data))
-            console.log(bornToday, 'BORN TODAY');
-
-            // sections?.celeb?.map((e) => {
-            //     const data = e.data?.data?.list;
-
-
-            //     setBornToday(simplifiedApiResponse(data))
-            //     console.log(bornToday, 'BORN TODAY');
-            // })
+            setBornToday(data)
+        
 
         }
 
@@ -65,7 +61,7 @@ const Celebrity = () => {
 
                 </div>
 
-                <p className='text-dark-2 p1'> on may 27</p>
+                <p className='text-dark-2 p1'>{`on ${dateToday}`}</p>
             </div>
 
 

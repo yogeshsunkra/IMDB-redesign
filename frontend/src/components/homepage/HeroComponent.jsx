@@ -5,10 +5,11 @@ import PlayIcon from 'src/assets/playIcon.svg?react';
 import RatingIcon from 'src/assets/ratingIcon.svg?react';
 import Arrow from 'src/assets/arrow.svg?react';
 import { useHomePageSections } from "src/hooks/useHomePageSections";
-import { simplifiedApiResponse } from "src/utils/utilsData";
+
 import Skeleton from "../Skeleton";
 import { NavLink } from "react-router-dom";
 import Error from "../Error";
+import MovieAlt from 'src/assets/movieAlt.svg'
 
 
 const HeroComponent = () => {
@@ -28,11 +29,11 @@ const HeroComponent = () => {
 
     useEffect(() => {
 
-        console.log("ERROR HERO",error);
+        console.log("ERROR HERO", error);
 
         if (sections && !loading && !error) {
-            const normalizedItems = simplifiedApiResponse(sections?.data?.data?.list);
-            setItems(normalizedItems.slice(0,8));
+            const normalizedItems = sections?.data;
+            setItems(normalizedItems?.slice(0, 8));
             setActiveIndex(0);
             setSlideDirection("next");
         }
@@ -58,18 +59,18 @@ const HeroComponent = () => {
 
     const isLoading = loading || items.length === 0;
 
-    if(error){
-        return(
-            <Error onRetry={refetch} className="!min-h-screen"/>
+    if (error) {
+        return (
+            <Error onRetry={refetch} className="!min-h-screen" />
         )
     }
-    
+
     const loaderArray = Array.from({ length: 3 });
 
     const query = isLoading ? loaderArray : [items[activeIndex]];
     const currentItem = query[0];
 
-    const upNext = isLoading? loaderArray : Array.from({ length: Math.min(3, items.length - 1) }, (_, index) => {
+    const upNext = isLoading ? loaderArray : Array.from({ length: Math.min(3, items.length - 1) }, (_, index) => {
         return items[(activeIndex + 1 + index) % items.length];
     }).filter(Boolean);
 
@@ -138,12 +139,12 @@ const HeroComponent = () => {
                             >
                             </div>
 
-                            <div key={`${currentItem?.id || 'loading'}-content-${slideDirection}`} className={`absolute bottom-0 left-0 w-full h-max  flex px-4 z-50  p-2 hero-content-slide ${isLoading ? "bg-transparent backdrop-blur-0": "bg-gradient-to-t from-dark-3 from-25% via-dark-3 via-40% to-transparent to-50% backdrop-blur-[1px]"}`}>
+                            <div key={`${currentItem?.id || 'loading'}-content-${slideDirection}`} className={`absolute bottom-0 left-0 w-full h-max  flex px-4 z-50  p-2 hero-content-slide ${isLoading ? "bg-transparent backdrop-blur-0" : "bg-gradient-to-t from-dark-3 from-25% via-dark-3 via-40% to-transparent to-50% backdrop-blur-[1px]"}`}>
 
 
                                 <Skeleton loading={isLoading} className="w-[30%] h-max rounded-tl-none rounded-2xl overflow-hidden" skeletonClass=" aspect-[2/3]">
-                                    <NavLink>
-                                        <img key={currentItem?.id} src={currentItem?.image} alt="IMAGE" className="w-full aspect-[2/3] object-cover" loading="lazy" />
+                                    <NavLink to={(`/search/title/${currentItem?.id}`)}>
+                                        <img key={currentItem?.id} src={currentItem?.image || MovieAlt} alt="IMAGE" className="w-full aspect-[2/3] object-cover" loading="lazy" />
                                     </NavLink>
 
                                 </Skeleton>
@@ -152,38 +153,52 @@ const HeroComponent = () => {
 
                                     <Skeleton loading={isLoading} className="w-full flex gap-2 md:gap-4 justify-between items-center">
 
-                                        <div  className="flex gap-4 items-center">
-                                            <div className="p-2 md:p-4 h-max w-max rounded-full overflow-hidden border-2 rounded-e-full hover:border-yellow-400 hover:cursor-pointer " >
-                                                <PlayIcon className="hover:fill-yellow-400 fill-white" />
+                                        <NavLink to={(`/search/title/${currentItem?.id}`)}>
+                                            <div className="flex gap-4 items-center">
+                                                <div className="p-2 md:p-4 h-max w-max rounded-full overflow-hidden border-2 rounded-e-full hover:border-yellow-400 hover:cursor-pointer items-center justify-center " >
+                                                    <PlayIcon className="hover:fill-yellow-400 fill-white" />
+                                                </div>
+
+                                                <span className="text-dark-2 p3 md:p1"> explore more  </span>
+
                                             </div>
+                                        </NavLink>
 
-                                            <span className="text-white p3 md:p1"> 06:42 </span>
-
-                                        </div>
 
                                         <div className="flex gap-2 md:gap-4 justify-center items-center">
                                             <button className=" bg-none backdrop-blur-2xl backdrop-filter-none p-4 rounded-full overflow-hidden rotate-90 bg-transparent/[0.02]" onClick={() => handlePrev()}>
                                                 <Arrow className="fill-white stroke-white" />
                                             </button>
                                             <button className=" bg-none backdrop-blur-2xl backdrop-filter-none p-4 rounded-full overflow-hidden -rotate-90 " onClick={() => handleNext()}>
-                                                <Arrow />
+                                                <Arrow className="fill-white stroke-white"/>
                                             </button>
                                             <button></button>
                                         </div>
                                     </Skeleton>
-                                    <Skeleton loading={isLoading} className=" h4 md:h1">{currentItem?.title}</Skeleton>
-                                    <Skeleton loading={isLoading} className=" p1 md:h4">{currentItem?.title}</Skeleton>
-                                    <Skeleton loading={isLoading} className=" p2">
 
-                                        <div className="flex gap-2">
+                                    {/* Title Text */}
+                                    <Skeleton loading={isLoading} className=" h4 md:h1 hover:text-n-1 cursor-pointer">
+                                        <NavLink to={(`/search/title/${currentItem?.id}`)}>{currentItem?.title}</NavLink>
+                                    </Skeleton>
 
+                                    {/* Subtext or Plot */}
+                                    <Skeleton loading={isLoading} className=" p2 md:h4 text-dark-2 cursor-default line-clamp-3 ">{currentItem?.plot}</Skeleton>
+
+                                    {/* rating */}
+                                    <Skeleton loading={isLoading} className=" p2 cursor-default">
+
+                                        <div className="flex gap-2 items-center">
+
+
+                                            <span className='text-dark-2 p3 md:p1'>IMDb Rating - </span>
                                             <RatingIcon />
+                                            <span className='text-white p3 md:p1'>{currentItem?.rating}</span>
 
                                         </div>
-                                        <div></div>
+
 
                                     </Skeleton>
-                                    {/* <div></div> */}
+
 
                                 </div>
 
@@ -213,42 +228,52 @@ const HeroComponent = () => {
                     {upNext?.map((e, index) => {
 
                         return (
-                            <div key={`${e?.id || index}-${activeIndex}`} className="w-full h-max flex z-50 backdrop-blur-3xl shadow-md bg-gradient-to-br from-dark-4 via-dark-3 to-dark-4/50 rounded-2xl overflow-hidden bg-opacity-30 hero-up-next-card" style={{ animationDelay: `${index * 80}ms` }}>
+                            <NavLink to={(`/search/title/${e?.id}`)}>
 
-                                <Skeleton loading={isLoading} className="w-[55%] h-max rounded-md rounded-tl-none overflow-hidden aspect-[2/3]">
-                                    <img src={e?.image} alt="IMAGE" className="w-full aspect-[2/3.5] object-cover" />
-                                </Skeleton>
-                                <div className="flex flex-col w-full h-full 
+                                <div key={`${e?.id || index}-${activeIndex}`} className="w-full h-max flex z-50 backdrop-blur-3xl shadow-md bg-gradient-to-br from-dark-4 via-dark-3 to-dark-4/50 rounded-2xl overflow-hidden bg-opacity-30 hero-up-next-card" style={{ animationDelay: `${index * 80}ms` }}>
+
+                                    <Skeleton loading={isLoading} className="w-[55%] h-max rounded-md rounded-tl-none overflow-hidden aspect-[2/3]">
+                                        <img src={e?.image} alt="IMAGE" className="w-full aspect-[2/3.5] object-cover" />
+                                    </Skeleton>
+                                    <div className="flex flex-col w-full h-full 
                          gap-2 p-2">
 
-                                    <div className="w-full flex gap-4 justify-between items-center ">
+                                        <div className="w-full flex gap-4 justify-between items-center ">
 
-                                        <Skeleton loading={isLoading} className="flex gap-2 items-center">
-                                            <div className="p-2 h-max w-max rounded-full overflow-hidden  border-2 rounded-e-full hover:border-yellow-400 hover:cursor-pointer " >
-                                                <PlayIcon className="hover:fill-yellow-400 fill-white" />
+                                            <Skeleton loading={isLoading} className="flex gap-2 items-center">
+                                                <div className="p-2 h-max w-max rounded-full overflow-hidden  border-2 rounded-e-full hover:border-yellow-400 hover:cursor-pointer items-center justify-items-center" >
+                                                    <PlayIcon className="hover:fill-yellow-400 fill-white" />
+                                                </div>
+
+                                                <span className="text-dark-2 p3"> explore </span>
+
+                                            </Skeleton>
+                                        </div>
+                                        <Skeleton loading={isLoading} className=" h4 line-clamp-2">{e?.title}</Skeleton>
+
+                                        <Skeleton loading={isLoading} className=" p2 text-dark-2 cursor-default line-clamp-2 ">{currentItem?.plot}</Skeleton>
+
+                                        {/* rating */}
+                                        <Skeleton loading={isLoading} className="  cursor-default">
+
+                                            <div className="flex gap-2 items-center">
+
+
+                                                <span className='text-dark-2 p3 '>IMDb Rating - </span>
+                                                <RatingIcon />
+                                                <span className='text-white p3 '>{currentItem?.rating}</span>
+
                                             </div>
-
-                                            <span className="text-white p2"> 06:42 </span>
+                                            
 
                                         </Skeleton>
+
                                     </div>
-                                    <Skeleton loading={isLoading} className=" h4 line-clamp-2">{e?.title}</Skeleton>
-                                    <Skeleton loading={isLoading} className=" p2">{e?.title}</Skeleton>
-                                    <Skeleton loading={isLoading} className=" p2">
-
-                                        <div className="flex gap-2">
-
-                                            <RatingIcon />
-
-                                        </div>
-                                        <div></div>
-
-                                    </Skeleton>
-                                    {/* <div></div> */}
 
                                 </div>
 
-                            </div>
+
+                            </NavLink>
 
                         )
                     })}

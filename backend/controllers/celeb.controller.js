@@ -3,18 +3,19 @@ import Person from "../models/celeb.model.js";
 import axios from "axios";
 import express from "express";
 import dotenv from "dotenv";
+import { celebApiResponseService } from "../services/celebApiResponseService.js";
 
 const celebController = async (req, res) => {
     try {
         const { id } = req.params;
 
-        console.log(id, "PARAMS ID");
+        // console.log(id, "PARAMS ID");
 
         // Check cache
         let person = await Person.findOne({ id });
 
         if (person) {
-            console.log("Found in database");
+            // console.log("Found in database");
             return res.status(200).json(person);
         }
 
@@ -53,8 +54,8 @@ const celebController = async (req, res) => {
         const responses = await Promise.allSettled(
             requests.map(async (request) => {
 
-                console.log(request.url, "REQUEST URL");
-                console.log(typeof request.url, "TYPE OF");
+                // console.log(request.url, "REQUEST URL");
+                // console.log(typeof request.url, "TYPE OF");
 
 
                 const options = {
@@ -70,9 +71,8 @@ const celebController = async (req, res) => {
                     },
                 };
                 const response = await axios.request(options);
-                console.log(response.data);
+                // console.log(response.data,"response");
                 const result = response.data;
-
 
 
                 return {
@@ -96,17 +96,19 @@ const celebController = async (req, res) => {
             }
         });
 
+
+
         // Save to MongoDB
         person = new Person({
             id,
-            data: personData,
+            data: celebApiResponseService(personData),
 
         });
 
         await person.save();
 
-        console.log("Saved to database");
-        console.log(personData, "person Data");
+        // console.log("Saved to database");
+        // console.log(personData, "person Data");
 
         return res.status(200).json(person);
     } catch (err) {

@@ -4,7 +4,6 @@ import { useParams } from 'react-router-dom';
 import LazyComponent from 'src/components/LazyComponent';
 import Slider from 'src/components/Slider';
 import { useTitleData } from 'src/hooks/useTitleData';
-import { simplifiedTitleResponse } from 'src/utils/utilsData';
 import Error from 'src/components/Error';
 import Skeleton from 'src/components/Skeleton';
 
@@ -42,6 +41,14 @@ const Title = () => {
       console.log(titleData, "Title PAGE")
       // console.log(titleData?.images?.items, "Person Data")
 
+      const visitedItems = {
+        name: `${titleData?.title}`,
+        image: `${titleData?.image}`,
+        id: `${titleData?.id}`,
+      }
+
+      localStorage.setItem(`visited_${visitedItems?.id}`, JSON.stringify((visitedItems)));
+
     }
 
   }, [loading, movieData])
@@ -70,38 +77,38 @@ const Title = () => {
 
 
   return (
-    <div className='w-full '>
+    <div className='w-full h-max min-h-screen'>
 
       {query &&
 
         <>
 
           < div className='w-full min-h-screen justify-center  bg-no-repeat bg-clip-border bg-center  '
-            style={{ backgroundImage: `url(${titleData?.overview?.primaryImage})` }}>
+            style={{ backgroundImage: `url(${titleData?.image})` }}>
 
             <div className='w-full min-h-screen  backdrop-blur-2xl bg-gradient-to-t from-dark-4 to-dark-4/70 drop-shadow-2xl '>
 
               <div className='w-full h-full flex  p-8 xl:w-[80%] mx-auto flex-col gap-4'>
 
 
-                {/* Name */}
+                {/* Basic Title Details */}
 
                 <Skeleton loading={loading} className={`w-max flex flex-col gap-1 `} skeletonClass="w-[15rem] h-8 bg-dark-4/40  animate-pulse">
                   <span className="flex gap-2 items-end leading-none ">
-                    <h1 className='text-3xl'>{titleData?.overview?.primaryTitle}</h1>
-                    <p className="text-dark-2 p1 ">{"( I )"}</p>
+                    <h1 className='text-3xl'>{titleData?.title}</h1>
+
                   </span>
 
                   <span className="flex gap-2 items-end leading-none ">
-                    <h3 className='text-2xl text-dark-2'>{titleData?.overview?.originalTitle}</h3>
+                    <h3 className='text-2xl text-dark-2'>{titleData?.originalTitle}</h3>
 
                   </span>
 
                   <span className='flex gap-2 leading-none items-center'>
-                    <p className='p1 text-dark-2 '>{titleData?.overview?.startYear}</p>
-                    <p className='p1 text-dark-2 '>{titleData?.overview?.contentRating}</p>
+                    <p className='p1 text-dark-2 '>{titleData?.year}</p>
+                    <p className='p1 text-dark-2 '>{titleData?.contentRating}</p>
                     <p className='p1 text-dark-2 '>
-                      {`${Math.floor((titleData?.overview?.runtimeMinutes || 0) / 60)}h ${((titleData?.overview?.runtimeMinutes || 0) % 60)}m`}
+                      {`${Math.floor((titleData?.runtime || 0) / 60)}h ${((titleData?.runtime || 0) % 60)}m`}
                     </p>
                   </span>
 
@@ -127,7 +134,7 @@ const Title = () => {
                   {/* profile photo */}
                   <Skeleton loading={loading} className={`w-full h-full rounded-r-2xl rounded-bl-2xl overflow-hidden col-span-2 order-3 aspect-[2/3]  
               md:order-1 md:col-span-1 bg-dark-2/20 `} >
-                    <img className='text-center object-cover object-center aspect-[2/3]' src={titleData?.overview?.primaryImage}
+                    <img className='text-center object-cover object-center aspect-[2/3]' src={titleData?.image}
                       alt="No Image"
                       loading="lazy" />
                   </Skeleton>
@@ -138,7 +145,7 @@ const Title = () => {
                     <div className="w-full h-max flex gap-4 overflow-x-scroll " style={{
                       scrollbarWidth: "none"
                     }}>
-                      {titleData?.overview?.interests.map((text, index) => {
+                      {titleData?.interests.map((text, index) => {
                         return (
 
                           <div key={index} className="w-max h-max rounded-2xl py-2 px-4 text-nowrap bg-dark-1/10 cursor-pointer backdrop-blur-3xl">{text}</div>
@@ -148,7 +155,7 @@ const Title = () => {
                     </div>
 
                     <p className='line-clamp-5 text-clip'>
-                      {titleData?.overview?.description}
+                      {titleData?.description}
                     </p>
 
                   </Skeleton>
@@ -159,10 +166,10 @@ const Title = () => {
                     <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2'>
                       <span className='h-full'>Director</span>
 
-                      {titleData?.overview?.directors.map((item, index) => {
+                      {titleData?.directors.map((item, index) => {
                         return (
 
-                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.fullName}</a>
+                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
 
                         )
                       })}
@@ -173,10 +180,10 @@ const Title = () => {
                     <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2 flex-wrap'>
                       <span className=''>Writers</span>
 
-                      {titleData?.overview?.writers.map((item, index) => {
+                      {titleData?.writers.map((item, index) => {
                         return (
 
-                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700 text-nowrap">{item?.fullName}</a>
+                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700 text-nowrap">{item?.name}</a>
 
                         )
                       })}
@@ -187,10 +194,10 @@ const Title = () => {
                     <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2 items-center'>
                       <span>Cast</span>
 
-                      {titleData?.overview?.cast.slice(0, 3).map((item, index) => {
+                      {titleData?.cast?.slice(0, 3).map((item, index) => {
                         return (
 
-                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.fullName}</a>
+                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
 
                         )
                       })}
@@ -241,7 +248,7 @@ const Title = () => {
                   <Skeleton loading={loading} className='flex  flex-wrap  w-full h-full gap-2 lg:gap-4 overflow-hidden p-8 clamp ' skeletonClass='h-[500px]' >
 
 
-                    {titleData?.overview?.thumbnails?.map((item, index) => {
+                    {titleData?.thumbnails?.map((item, index) => {
 
                       if (index <= 6) {
 
@@ -275,7 +282,7 @@ const Title = () => {
                   {/* <Slider /> */}
                   <LazyComponent>
 
-                    <Slider items={titleData?.overview?.cast} loading={loading} query={(item) => item} error={error} />
+                    <Slider items={titleData?.cast} loading={loading} query={(item) => item} error={error} />
                   </LazyComponent>
 
                 </div>
@@ -308,10 +315,10 @@ const Title = () => {
 
                         <div className="flex gap-8 items-center">
                           <h1 className='h4'>Director</h1>
-                          <span className='p1 text-dark-2 font-bold'> {titleData?.overview?.directors.map((item, index) => {
+                          <span className='p1 text-dark-2 font-bold'> {titleData?.directors.map((item, index) => {
                             return (
 
-                              <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.fullName}</a>
+                              <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
 
                             )
                           })}</span>
@@ -330,7 +337,8 @@ const Title = () => {
                         <div className="flex gap-8 items-center">
                           <h1 className='h4'>Budget</h1>
 
-                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.overview?.budget.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</span>
+                          <span className='p1 text-dark-2 font-bold mx-2'>{`${titleData ? (titleData?.budget?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })) : "no data"}`}
+                          </span>
 
                         </div>
                       </div>
@@ -349,7 +357,7 @@ const Title = () => {
                           <h1 className='h4'>Worldwide Gross</h1>
 
 
-                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.overview?.grossWorldwide?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</span>
+                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.grossWorldwide?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</span>
 
 
                         </div>
@@ -368,7 +376,7 @@ const Title = () => {
                           <h1 className='h4'>Release Date</h1>
 
 
-                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.overview?.releaseDate}</span>
+                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.releaseDate}</span>
 
 
                         </div>
@@ -387,7 +395,7 @@ const Title = () => {
                           <h1 className='h4'>Production</h1>
 
 
-                          <span className='p1 text-dark-2 font-bold mx-2'> {titleData?.overview?.productionCompanies.map((item, index) => {
+                          <span className='p1 text-dark-2 font-bold mx-2'> {titleData?.productionCompanies?.map((item, index) => {
                             return (
 
                               <p key={index} className=" text-dark-2">{item?.name}</p>
@@ -414,14 +422,14 @@ const Title = () => {
                     <div>
                       <span className='relative inline-block px-4  text-2xl text-n-1'>
                         <span className=' absolute left-0 w-1 h-full bg-n-1 rounded-xl '></span>
-                        More Like This 
-                        </span>
+                        More Like This
+                      </span>
                     </div>
 
                     {/* <Slider /> */}
                     <LazyComponent>
 
-                      <Slider items={titleData?.similarTitle} loading={loading} query={(item) => item} error={error} />
+                      <Slider items={titleData?.similarTitles} loading={loading} query={(item) => item} error={error} />
                     </LazyComponent>
 
                   </div>

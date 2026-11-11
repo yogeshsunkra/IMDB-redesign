@@ -1,13 +1,13 @@
 import React, { useState, useContext, useEffect, useRef } from 'react'
-// import { DataContext } from 'src/context/DataContext';
 import RatingIcon from 'src/assets/ratingIcon.svg?react';
 import WatchedIcon from 'src/assets/watchedIcon.svg?react';
-import { simplifiedApiResponse } from 'src/utils/utilsData';
 import { useHomePageSections } from 'src/hooks/useHomePageSections';
 import { NavLink } from 'react-router-dom'
 import Skeleton from '../Skeleton';
 import Button from '../Button';
 import Error from '../Error';
+import MovieAlt from 'src/assets/movieAlt.svg'
+
 
 const Watch = () => {
 
@@ -46,14 +46,14 @@ const Watch = () => {
 
     //  console.log("ERROR Watch",error);
 
-    // console.log(sections, "data in watch")
+    console.log(sections, "data in watch")
     // console.log(loading, "loading in watch")
 
     if (!loading && sections && !isRendered && !error) {
 
       console.log("RENDERED");
 
-      setWeekTopTen(simplifiedApiResponse(sections?.data?.data));
+      setWeekTopTen(sections.data);
 
 
       requestAnimationFrame(() => {
@@ -85,7 +85,7 @@ const Watch = () => {
 
       <div className='absolute  flex  top-16  w-full h-[50%] justify-center items-start md:flex '>
 
-        <span className='text-[clamp(2rem,14vw,10rem)]  text-gray-400 font-extrabold opacity-5 -z-20 '>  What to Watch
+        <span className='text-[clamp(2rem,14vw,10rem)]  text-gray-400 font-extrabold opacity-5 cursor-none -z-50'>  What to Watch
         </span>
       </div>
 
@@ -101,9 +101,9 @@ const Watch = () => {
               {/* <img src='/menu/watch-menu.svg'/> */}
             </span>
 
-            <NavLink to={`/search/explore/week-top-ten`} className="w-full h-max">
+            <NavLink to={`/search/explore/week-top-ten`} className="">
 
-              <span className='h3 text-dark-1 p-4'>TOP on IMDB this week</span>
+              <span className='h-full w-full h3 text-dark-1 p-4 hover:text-n-1'>TOP on IMDB this week</span>
 
             </NavLink>
 
@@ -128,31 +128,36 @@ const Watch = () => {
 
             {/* Index-1 */ }
             return (
+
               <div key={item?.id || index} className={`w-full h-max  xl:h-full col-span-3
               ${index === 0 ? "xl:col-span-3" : "xl:col-span-2"}
-               bg-dark-4 bg-opacity-40  rounded-3xl grid grid-cols-3  xl:grid-cols-2 gap-2 p-6 md:p-4 `} >
+               bg-dark-4 bg-opacity-40  rounded-3xl grid grid-cols-3  xl:grid-cols-2 gap-2 p-6 md:p-4 z-50`} >
 
 
                 {/* IMAGE */}
-                < Skeleton loading={loading} className={`w-full row-span-2 ${index === 0 ? "xl:row-span-2" : "xl:row-span-1"} col-span-1 rounded-2xl rounded-tl-none overflow-hidden aspect-[2/3]`} >
-                  <img className=' w-full h-full  object-cover'
-                    src={item?.image} loading='lazy' ></img>
-                </Skeleton>
+                 
+                  < Skeleton loading={loading} className={`w-full row-span-2 ${index === 0 ? "xl:row-span-2" : "xl:row-span-1"} col-span-1 rounded-2xl rounded-tl-none overflow-hidden aspect-[2/3]`} >
+                  <NavLink to={`/search/title/${item?.id}`}>
+                    <img className=' w-full h-full  object-cover'
+                      src={item?.image || MovieAlt} loading='lazy' ></img>
+                      </NavLink>
+                  </Skeleton>
+                
 
                 {/* DETAILS */}
                 <div className='row-span-2 col-span-2 xl:col-span-1 xl:row-span-1 w-full h-full  flex flex-col gap-2 p-2 pl-0 line-clamp-1 leading-tight break-words'>
 
                   <Skeleton loading={loading} className='flex flex-col gap-2 px-2 w-full ' >
                     {/* #1 tag */}
-                    <div className='relative bg-blue-600 text-white w-max py-1 px-3 rounded-lg rounded-tr-none  font-semibold '> #{item?.rank}
+                    <div className='relative bg-blue-600 text-white w-max py-1 px-3 rounded-lg rounded-tr-none  font-semibold '> # {item?.ranking}
 
                       <span className='absolute top-0 left-3/4 w-1/3 h-full bg-blue-600 -skew-x-[200deg]'></span>
                     </div>
 
                     {/* Title */}
-                    <div>
+                    <NavLink to={`/search/title/${item?.id}`}>
                       <p className='text-white  font-extrabold'>{item?.title}</p>
-                    </div>
+                    </NavLink>
 
 
                   </Skeleton>
@@ -187,6 +192,8 @@ const Watch = () => {
                 </Skeleton>
 
               </div>
+
+
             )
 
           })}
@@ -196,7 +203,7 @@ const Watch = () => {
         </div>
 
         {/* ********************* Medium Device Only *********************** */}
-        <div className={`hidden min-[850px]:grid xl:hidden w-full h-max  p-2 grid-flow-row  gap-4 `}>
+        <div className={`hidden min-[850px]:grid xl:hidden w-full h-full  p-2 grid-flow-row  gap-4 `}>
 
 
           {primaryCards.map((item, index) => {
@@ -208,14 +215,18 @@ const Watch = () => {
 
               <div key={item?.id || index} className={`w-full h-max  xl:h-full col-span-3
               xl:${index === 0 ? "col-span-3" : "col-span-2"}
-               bg-dark-4 bg-opacity-40  rounded-3xl grid grid-cols-3  xl:grid-cols-2 gap-2 p-6 md:p-4 xl:text-[20px]`} >
+               bg-dark-4 bg-opacity-40  rounded-3xl grid grid-cols-3  xl:grid-cols-2 gap-2 p-6 md:p-4  z-50`} >
 
 
                 {/* IMAGE */}
+
                 < Skeleton loading={loading} className={`w-full h-full row-span-2 xl:${index === 0 ? "row-span-2" : "row-span-1"} col-span-1 rounded-2xl rounded-tl-none overflow-hidden`} >
-                  <img className='aspect-[2/3] w-full h-full object-cover'
-                    src={item?.image} loading='lazy' ></img>
+                  <NavLink to={`/search/title/${item?.id}`} >
+                    <img className='aspect-[2/3] w-full h-full object-cover'
+                      src={item?.image || MovieAlt} loading='lazy' ></img>
+                  </NavLink>
                 </Skeleton>
+
 
                 {/* DETAILS */}
                 <div className='row-span-2 col-span-2 xl:col-span-1 xl:row-span-1 w-full h-full  flex flex-col gap-2 p-2 pl-0 
@@ -223,7 +234,7 @@ const Watch = () => {
 
                   <Skeleton loading={loading} className=' flex flex-col gap-2 px-2 '>
                     {/* #1 tag */}
-                    <div className='relative bg-blue-600 text-white w-max py-1 px-3 rounded-lg rounded-tr-none p2 font-semibold '> #{item?.rank}
+                    <div className='relative bg-blue-600 text-white w-max py-1 px-3 rounded-lg rounded-tr-none p2 font-semibold '> #{item?.ranking}
 
                       <span className='absolute top-0 left-3/4 w-1/3 h-full bg-blue-600 -skew-x-[200deg]'></span>
                     </div>
@@ -238,7 +249,7 @@ const Watch = () => {
 
                   <div className='w-full h-full  flex flex-col gap-2 text-dark-1 py-4 px-2'>
 
-                    <Skeleton loading={loading} className='flex gap-3 font-medium place-items-center'>
+                    <Skeleton loading={loading} className='flex gap-3 font-medium place-items-center' skeletonClass='h-8'>
 
                       <p>{item?.releaseYear}</p>
                       <p>{item?.runtime}</p>
@@ -246,11 +257,11 @@ const Watch = () => {
 
                     </Skeleton>
 
-                    <Skeleton loading={loading} className='flex gap-1  font-medium place-items-center'>
+                    <Skeleton loading={loading} className='flex gap-1  font-medium place-items-center' skeletonClass='h-8'>
                       <RatingIcon className="w-[1.125rem] h-auto " />
                       <p>{item?.rating}</p>
                     </Skeleton>
-                    <Skeleton loading={loading} className='flex gap-1  font-medium place-items-center'>
+                    <Skeleton loading={loading} className='flex gap-1  font-medium place-items-center' skeletonClass='h-8'>
                       <WatchedIcon className="w-[1.125rem] h-auto " />
                       <p className='text-blue-500'>Mark as Watched</p>
                     </Skeleton>
@@ -288,34 +299,39 @@ const Watch = () => {
             return (
 
               <div
-                key={item?.id}
-                className='relative overflow-hidden rounded-xl bg-dark-4 bg-opacity-40 flex flex-col'
+                key={item?.id || index}
+                className='relative overflow-hidden rounded-xl bg-dark-4 bg-opacity-40 flex flex-col z-50'
               >
 
                 {/* IMG */}
-                <Skeleton loading={loading} className='aspect-[2/3] w-full shrink-0 grow-0 overflow-hidden'>
-                  <img
-                    className='w-full h-full object-cover'
-                    src={item?.image}
-                    loading='lazy'
-                  />
-                </Skeleton>
+                <NavLink to={`/search/title/${item?.id}`} >
+                  <Skeleton loading={loading} className='aspect-[2/3] w-full shrink-0 grow-0 overflow-hidden'>
+                    <img
+                      className='w-full h-full object-cover'
+                      src={item?.image}
+                      loading='lazy'
+                    />
+                  </Skeleton>
+                </NavLink>
+
 
                 {/* Rank */}
-                <div className='absolute top-10 left-0'>
-                  <div className='relative bg-blue-600 text-white w-max px-4 rounded-md rounded-tr-none p1 font-semibold'>
-                    {item?.rank}
+                <div className='absolute top-0 left-0 z-[100]'>
+                  <div className='relative bg-blue-900 text-white w-max px-4 rounded-md rounded-tr-none p1 font-semibold'>
+                    {item?.ranking}
 
-                    <span className='absolute top-0 left-3/4 w-1/3 h-full bg-blue-600 -skew-x-[200deg]'></span>
+                    <span className='absolute top-0 left-3/4 w-1/3 h-full bg-blue-900 -skew-x-[200deg]'></span>
                   </div>
                 </div>
 
                 {/* Details */}
-                <Skeleton loading={loading} className='p-4 pb-6 font-medium text-dark-2 hover:text-dark-1 flex-1' skeletonClass='my-2'>
-                  <p className='line-clamp-2 leading-tight break-words'>
-                    {item?.title}
-                  </p>
-                </Skeleton>
+                <NavLink to={`/search/title/${item?.id}`} >
+                  <Skeleton loading={loading} className='p-4 pb-6 font-medium text-dark-2 hover:text-dark-1 flex-1' skeletonClass='my-2'>
+                    <p className='line-clamp-2 leading-tight break-words'>
+                      {item?.title}
+                    </p>
+                  </Skeleton>
+                </NavLink>
               </div>
             )
 

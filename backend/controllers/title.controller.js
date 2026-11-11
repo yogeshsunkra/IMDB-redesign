@@ -2,6 +2,7 @@ import Title from "../models/title.model.js";
 import axios from "axios";
 import express from "express";
 import dotenv from "dotenv";
+import { titleApiResponseService } from '../services/titleApiResponseService.js';
 
 const titleController = async (req, res) => {
     try {
@@ -52,7 +53,7 @@ const titleController = async (req, res) => {
                     },
                 };
                 const response = await axios.request(options);
-                // console.log(response.data);
+                console.log(response.data,"Result");
                 const result = response.data;
 
 
@@ -81,14 +82,14 @@ const titleController = async (req, res) => {
         // Save to MongoDB
         title = new Title({
             id,
-            data: titleData,
+            data: titleApiResponseService(titleData),
 
         });
 
         await title.save();
 
         console.log("Saved to database");
-        console.log(titleData, "person Data");
+        // console.log(titleApiResponseService(titleData), "title Data");
 
         return res.status(200).json(title);
     } catch (err) {

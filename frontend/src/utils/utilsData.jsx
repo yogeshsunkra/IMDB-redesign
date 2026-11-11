@@ -46,6 +46,10 @@ export const simplifiedApiResponse = (items = []) => {
 
     titleType: item.titleType?.text || item.title?.titleType?.text || "--",
 
+    genres: item.genres?.genres?.map(genre => genre?.text).filter(Boolean)
+      || item.title?.genres?.genres?.map(genre => genre?.text).filter(Boolean)
+      || [],
+
     trailerId: item.latestTrailer?.id || item.title?.latestTrailer?.id || index,
 
     trailerDescription: item.latestTrailer?.description?.value || item.title?.latestTrailer?.description?.value || "",

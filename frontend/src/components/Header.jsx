@@ -6,9 +6,9 @@ import AuthModal from "./AuthModal.jsx";
 const Button = lazy(() => (
   import("./Button")
 ))
-const AutoComplete = lazy(() => (
-  import("src/api/apiCalling.jsx")
-))
+
+import { AutoComplete } from "src/api/apiCalling.jsx"
+
 const HamburgerMenu = lazy(() => import("react-icons/rx").then((module) => ({ default: module.RxHamburgerMenu })));
 const SearchIcon = lazy(() => import("react-icons/io5").then((module) => ({ default: module.IoSearch })));
 const CloseIcon = lazy(() => import("react-icons/io5").then((module) => ({ default: module.IoCloseOutline })));
@@ -23,8 +23,9 @@ const LazyIcon = ({ icon: Icon, className }) => (
 );
 import { menuItems } from "../constants/data.jsx";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import OutsideClickHandler from "react-outside-click-handler";
+
 
 
 
@@ -41,13 +42,23 @@ const Header = () => {
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false)
 
+  const location = useLocation();
+
+  useEffect(() => {
+    enablePageScroll();
+    setSearchQuery(false);
+    setOpenSearchBar(false);
+  }, [location.pathname]);
+
 
   useEffect(() => {
 
     if (input.trim() === "") {
       setSearchQuery(false);
+      enablePageScroll();
     }
     else {
+      disablePageScroll();
       setSearchQuery(true);
     }
 
@@ -56,7 +67,9 @@ const Header = () => {
 
       if (input.trim() !== "") {
 
-        AutoComplete(input).then((data) => { setSearchResults(data.d) }).catch(err => console.log(err));
+        AutoComplete(input).then((data) => { setSearchResults(data?.d) }).catch(err => console.log(err));
+
+        console.log(searchResults, "SEARCH Result");
       }
 
     }, 500)
@@ -91,13 +104,25 @@ const Header = () => {
     if (openNavigation) {
       enablePageScroll();
       setOpenNavigation(false);
-    } else if (openSearchBar) {
-      enablePageScroll();
-      setOpenSearchBar(false);
     } else {
       return;
     }
   };
+
+
+
+  const handleClose = () => {
+
+    console.log("handle close")
+
+    if (openSearchBar) {
+      enablePageScroll();
+
+      setOpenSearchBar(false);
+      // setInput('');
+    }
+    else return;
+  }
 
   const openAuthModal = () => setModalOpen(true);
   const closeAuthModal = () => setModalOpen(false);
@@ -121,26 +146,30 @@ const Header = () => {
     };
   }
 
-  console.log(focusedIndex)
+  // console.log(focusedIndex)
 
-  if (searchResults !== undefined) {
-    console.log(searchResults, "result");
-
-
-  }
-
-  console.log("SearchQuery", searchQuery);
+  // if (searchResults !== undefined) {
+  //   console.log(searchResults, "result");
 
 
-  console.log("INPUT", input);
+  // }
+
+  console.log("SearchQuery initial", searchQuery);
+
+
+  console.log("INPUT initial", input);
 
   return (
     <div className=" relative w-full bg-dark-5 ">
-      <div className="flex   items-center  md:justify-normal ">
+      <div className="flex   items-center  ">
 
-        <div className=" py-[1rem] lg:mx-[5rem]   flex  items-center w-full">
+        <div className=" py-[1rem] lg:mx-[3rem] flex gap-4 w-full  justify-between items-center">
 
-          <div className="flex gap-4 self-start">
+
+
+          {/******* Logo and Hamburger Menu *******/}
+
+          <div className="flex gap-2 ">
 
             <Button className="block 2xl:hidden" onClick={toggleNavbar}>
               <LazyIcon icon={HamburgerMenu} />
@@ -153,13 +182,13 @@ const Header = () => {
           </div>
 
 
-
+          {/******* Menu Items in Navigation (in bigger screens) *********  */}
           <div className=" hidden mx-6 items-center  2xl:flex ">
             {menuItems?.map((item, id) => (
 
               <div
                 key={item.id}
-                className=" mx-[1rem] line-clamp-1"
+                className=" mx-[1rem]  min-w-max"
                 onMouseEnter={() => setDropdown(id)}
                 onMouseLeave={() => setDropdown(null)}
               >
@@ -193,102 +222,122 @@ const Header = () => {
 
               </div>
 
-
-
             ))}
           </div>
 
           {/* Searchbar and search box  */}
+          <div className=" w-full h-max ">
 
-          <OutsideClickHandler onOutsideClick={() => setSearchQuery(false)} >
-            <div className="  hidden mx-[1rem]  rounded-xl  max-w-4xl min-w-96  md:flex grow flex-wrap relative">
+            <OutsideClickHandler display="flex" onOutsideClick={() => {
+              setInput("");
+              setSearchQuery(false);
+              enablePageScroll();
 
-              <div className="overflow-x-hidden rounded-xl w-full ">
-                <input
-                  type="text"
-                  autoComplete="off"
-                  className=" w-full py-1 text-white bg-dark-4 px-[1rem] focus:outline-none"
-                  onChange={(e) => {
-                    setInput(e.target.value),
-                      e.preventDefault()
-                  }
-
-                  }
-                  onKeyDown={(e) => handleKeyDown(e)}
-
-                ></input>
+            }}>
+              <div className="min-w-full hidden relative md:flex " >
 
 
+                {/* Search Bar and input */}
+
+                <div className="overflow-x-hidden rounded-xl w-full ">
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    className=" w-full py-1 text-white bg-dark-4 px-[1rem] focus:outline-none"
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value),
+                        e.preventDefault()
+                    }
+
+                    }
+                    onKeyDown={(e) => handleKeyDown(e)}
+
+
+                  ></input>
 
 
 
 
-                <div className={` ${searchQuery ? "block" : "hidden"} absolute  top-11 w-full bg-dark-4 bg-opacity-30 backdrop-blur-xl text-white  h-96  overflow-y-scroll z-[100] 
-                  `}>
 
-                  {
-                    searchResults !== undefined &&
-                    (
+                  {/* Search Bar dropdown for autocomplete and search results */}
+                  <div className={` ${searchQuery ? "block" : "hidden"} absolute flex flex-col top-11 w-full bg-dark-4 bg-opacity-30 backdrop-blur-xl text-white  h-[70svh] overflow-y-scroll z-[100] `} style={{
+                    scrollbarWidth: "none"
+                  }}>
 
-                      searchResults?.map((item, index) => (
+                    {
+                      searchResults?.length > 0 ?
+                        (
+
+                          searchResults?.map((item, index) => (
 
 
-                        <NavLink key={index} to={(item.id.startsWith("t") ? `search/title/${item.id}` : `search/celeb/${item.id}`)} className={`flex flex-row py-2 border-b-2  border-b-gray-500 my-4 px-2
-                          hover:bg-n-1 ${focusedIndex === index ? 'bg-n-1' : ''}`}
-                          onClick={() => setSearchQuery(false)}
+                            <NavLink key={index} to={(item.id.startsWith("t") ? `search/title/${item.id}` : `search/celeb/${item.id}`)} className={`flex flex-row py-4 border-b-2  border-b-gray-500  px-2
+                          hover:bg-dark-3 ${focusedIndex === index ? 'bg-n-1' : ''}`}
+                              onClick={() => setSearchQuery(false)}
 
-                        >
-                          <div className="mr-4  bg-dark-4 rounded-md overflow-hidden flex items-center justify-center" >
-                            {
-                              item?.i ? (
-                                <img key={item?.i?.id} src={item.i ? item.i.imageUrl : ''}
-                                  height={50} width={50} loading="lazy"></img>
-                              ) : (
-                                <div className="text-lt-2 text-[2rem] w-[56px] h-[70px] flex items-center justify-center">
-                                  {item.q ? <LazyIcon icon={FilmIcon} /> : <LazyIcon icon={PersonIcon} />}
-                                  <span className="text-n-1 h4-bold">{index}</span>
-                                </div>
-                              )
-                            }
+                            >
+                              <div className="mr-4  bg-dark-4 rounded-md overflow-hidden flex items-center justify-center aspect-[2/3]" >
+                                {
+                                  item?.i ? (
+                                    <img key={item?.i?.id} src={item.i ? item.i.imageUrl : ''}
+                                      height={50} width={50} loading="lazy"></img>
+                                  ) : (
+                                    <div className="text-lt-2 text-[2rem] w-[56px] h-[70px] flex items-center justify-center">
+                                      {item.q ? <LazyIcon icon={FilmIcon} /> : <LazyIcon icon={PersonIcon} />}
+                                      {/* <span className="text-n-1 h4-bold">{index}</span> */}
+                                    </div>
+                                  )
+                                }
+
+                              </div>
+                              <div>
+                                <a className="h4">{item?.l}</a>
+                                <p className="p1 text-dark-2">{item?.s}</p>
+                              </div>
+
+                            </NavLink>
+
+                          )
+                          )
+
+                        ) : (
+                          <div className="w-full  min-h-96 h-full  flex items-center justify-center">
+
+                            <p>{`No Results for "${input}"`}</p>
+                            <p></p>
 
                           </div>
-                          <div>
-                            <a className="h4">{item.l}</a>
-                            <p className="p1 text-dark-2">{item.s}</p>
-                          </div>
-
-                        </NavLink>
+                        )
 
 
 
-                      )
-                      )
+                    }
 
 
-                    )
+                    {/* Search All Button for all the search results */}
+
+                    <NavLink className="bg-dark-3/80 text-n-2 w-full h-max flex   p-2" to={`/searchResults/${input}`} state={{ searchResults }}
+                      onClick={() => setSearchQuery(false)}>
+
+                      <p>{`See All Results for "${input}"`}</p>
+                    </NavLink>
 
 
-                  }
-
-                  <NavLink to={`/searchResults/${input}`} state={{ searchResults }}
-                    onClick={() => setSearchQuery(false)}>
-
-                    <p>See all </p>
-                  </NavLink>
-
+                  </div>
 
                 </div>
 
+
               </div>
-
-
-            </div>
-          </OutsideClickHandler>
-
+            </OutsideClickHandler>
+          </div>
 
 
 
-          <div className="hidden md:flex self-end line-clamp-1">
+          {/****** Sign In button section in larger viewport********/}
+
+          <div className=" hidden  md:flex ">
             <Suspense>
               <Button>
                 WatchList
@@ -296,21 +345,18 @@ const Header = () => {
             </Suspense>
 
             <Suspense>
-              <Button onClick={openAuthModal}>
+              <Button className="min-w-full" onClick={openAuthModal}>
                 Sign In
               </Button>
             </Suspense>
 
           </div>
 
-
-
-
         </div>
 
 
 
-
+        {/***********  mobile only Sign In and Search buttons *************/}
         <div className="flex items-center   md:hidden">
           <Suspense>
             <Button px="px-[1rem]" onClick={toggleSearchBar}>
@@ -332,33 +378,32 @@ const Header = () => {
 
 
 
-      {/* //////////////////// */}
+      {/****** Mobile only Navigation Menu *******/}
 
       <div className={`absolute ${openNavigation ? "block" : "hidden"
-        } 2xl:hidden top-0 left-0 right-1/3 bg-dark-3 h-screen z-50 drop-shadow-2xl`}
+        } 2xl:hidden top-0 left-0 right-[30%] md:right-[60%] xl:right-[65%]  bg-dark-3 h-screen z-50 drop-shadow-2xl overflow-scroll`}
+        style={{
+          scrollbarWidth: "none"
+        }}
       >
 
-
+        {/* ***** Close Button ****** */}
         <div className="absolute top-6 right-0 ">
-
           <Suspense>
             <Button px="px-[1rem] w-full" textClass="h2" onClick={handleClick}>
               <LazyIcon icon={CloseIcon} />
             </Button>
-
           </Suspense>
         </div>
 
 
 
+        {/******** Accordions ********/}
 
-        {/* <div>
-          <Accordian item = {menuItems}/>
-        </div> */}
-
+        {/* Menu */}
         <div className="absolute top-20 w-full">
           {menuItems?.map((item, id) => (
-            <div key={id} className={`  h3  mx-[2rem] py-[1rem] ${id === activeIndex ? 'text-n-1' : 'text-dark-1'}`}
+            <div key={id} className={`  h3  mx-[2rem] py-[1rem] ${id === activeIndex ? 'text-n-1' : 'text-dark-1'} cursor-pointer hover:text-n-1`}
               onClick={() => id === activeIndex ? setActiveIndex('') : setActiveIndex(id)}>
 
               <div className="flex justify-between items-center">
@@ -372,7 +417,7 @@ const Header = () => {
                 </div>
               </div>
 
-
+              {/******** Sub-Menu  *******/}
               <div className={`flex flex-col p1 py-[1rem] px-[5rem] text-dark-1 ${id === activeIndex ? 'block border-solid border-b-2 border-[#78747430]' : 'hidden'}`}>
                 {item?.subText?.map((subItem, subIndex) => (
                   <div key={subIndex} className="py-[0.5rem] cursor-pointer hover:text-n-1">
@@ -390,30 +435,140 @@ const Header = () => {
       </div>
 
 
+      {/************ Search Bar For Mobile View **************/}
+      <OutsideClickHandler display="flex" onOutsideClick={() => {
+        console.log("Outside Click Handler")
+        console.log("Outside Click Handler")
+        handleClose();
+        setInput('');
 
-      <div className={`absolute ${openSearchBar ? "block" : "hidden"} 
-                      md:hidden top-2 z-10 flex  backdrop-blur-sm  items-center w-full`}>
-        <div className="relative  backdrop-blur-sm ring-1 overflow-hidden rounded-[10px] ring-dark-1 left-10 w-5/6">
-          <input
-            type="search"
-            className="w-full  py-1 text-white bg-dark-5 px-[1rem] focus:outline-none"
-            onChange={(e) => setInput(e.target.value)}
-          ></input>
+
+      }}>
+        <div className={`absolute ${openSearchBar ? "block" : "hidden"} 
+                      md:hidden top-0 z-10 flex  bg-dark-4  items-center w-full h-full px-4 transition-transform`}>
+          <div className="relative w-full h-max flex items-center">
+
+            <div className="relative  backdrop-blur-sm ring-1 overflow-hidden rounded-[10px] ring-n-2  w-full z-[110]">
+              <input
+                type="text"
+                autoComplete="off"
+                className="w-full  py-1 text-white bg-dark-5 px-[1rem] focus:outline-none"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value)
+                  e.preventDefault
+                }
+
+                }
+              ></input>
+
+            </div>
+
+
+            {/* Drop Down Search Results Mobile */}
+
+            <div className={` ${searchQuery ? "block" : "hidden"} absolute flex flex-col top-11 w-full bg-dark-4 bg-opacity-30 backdrop-blur-xl text-white  h-[70svh] overflow-y-scroll z-[110] `} style={{
+              scrollbarWidth: "none"
+            }}>
+
+              {
+                searchResults?.length > 0 ?
+                  (
+
+                    searchResults?.map((item, index) => (
+
+
+                      <NavLink key={index} to={(item.id.startsWith("t") ? `search/title/${item.id}` : `search/celeb/${item.id}`)} className={`flex flex-row py-4 border-b-2  border-b-gray-500  px-2
+                          hover:bg-dark-3 ${focusedIndex === index ? 'bg-n-1' : ''}`}
+                        onClick={() => setSearchQuery(false)} 
+                        onContextMenu={()=>{
+                          console.log("right click")
+                        }}
+
+                      >
+                        <div className="mr-4  bg-dark-4 rounded-md overflow-hidden flex items-center justify-center aspect-[2/3]" >
+                          {
+                            item?.i ? (
+                              <img key={item?.i?.id} src={item.i ? item.i.imageUrl : ''}
+                                height={50} width={50} loading="lazy"></img>
+                            ) : (
+                              <div className="text-lt-2 text-[2rem] w-[56px] h-[70px] flex items-center justify-center">
+                                {item.q ? <LazyIcon icon={FilmIcon} /> : <LazyIcon icon={PersonIcon} />}
+                                {/* <span className="text-n-1 h4-bold">{index}</span> */}
+                              </div>
+                            )
+                          }
+
+                        </div>
+                        <div>
+                          <a className="h4">{item?.l}</a>
+                          <p className="p1 text-dark-2">{item?.s}</p>
+                        </div>
+
+                      </NavLink>
+
+                    )
+                    )
+
+                  ) : (
+                    <div className="w-full  min-h-96 h-full  flex items-center justify-center">
+
+                      <p>{`No Results for "${input}"`}</p>
+                      <p></p>
+
+                    </div>
+                  )
+
+
+
+              }
+
+
+              {/* Search All Button for all the search results */}
+
+              <div className="relative bg-dark-3/80 text-n-2 w-full h-max flex   p-2 " >
+
+                <NavLink to={`/searchResults/${input}`} state={{ searchResults }}
+                  onClick={() => {
+                    console.log("INPUT see all", input);
+                    setSearchQuery(false);
+                    handleClose();
+
+                  }
+                  } onContextMenu={()=>{
+                    console.log("right click");
+                  }}
+                  >{`See All Results for "${input}"`}</NavLink>
+              </div>
+
+
+            </div>
+
+
+
+
+
+
+          </div>
+
+
+          <div className=" flex items-center justify-items-center">
+
+            <Suspense>
+              <Button
+                px="px-[1rem] "
+                textClass="bold text-[1.5rem] "
+                onClick={handleClose}
+              >
+                <LazyIcon icon={CloseIcon} />
+              </Button>
+            </Suspense>
+          </div>
+
+
+
         </div>
-
-        <div className="absolute top-2 right-0 ">
-
-          <Suspense>
-            <Button
-              px="px-[1rem] "
-              textClass="h4-bold text-[1.5rem]"
-              onClick={handleClick}
-            >
-              <LazyIcon icon={CloseIcon} />
-            </Button>
-          </Suspense>
-        </div>
-      </div>
+      </OutsideClickHandler>
 
       <AuthModal isOpen={modalOpen} onClose={closeAuthModal} />
     </div>

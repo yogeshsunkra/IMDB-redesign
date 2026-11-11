@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import HomepageSection from "../models/home.model.js";
 import axios from "axios";
+import { homeApiResponseService } from "../services/homeApiResponse.services.js";
 
 dotenv.config();
 
@@ -99,7 +100,7 @@ const homePageController = async (req, res) => {
                 });
         }
 
-        const loadSection = async (name, url, days, category) => {
+        const loadSection = async (name, url, days, category, key) => {
 
 
                 try {
@@ -124,9 +125,12 @@ const homePageController = async (req, res) => {
                                 }
 
                                 const response = await axios.request(options);
-                                const result = await response.data;
 
-                                console.log(`FETCHING FROM API → ${name}`);
+
+                                const result = await homeApiResponseService(response.data, key);
+
+
+                                console.log(`FETCHING FROM API → ${name} , ${response.data}`);
                                 // console.log("data", result)
 
                                 await HomepageSection.findOneAndUpdate(
@@ -149,20 +153,25 @@ const homePageController = async (req, res) => {
                         }
 
                 } catch (error) {
-                        console.error(`Initial load failed for ${name}: ${error.message}`);
+
+                        console.error(
+                                `Initial load failed for ${name}: ${error.message}`
+                        );
+
                         console.error(`API ERROR for ${name}:`, {
                                 message: error.message,
                                 status: error.response?.status,
                                 data: error.response?.data,
                                 headers: error.response?.headers
                         });
-                        return { name, error: true };
+
+                        throw error;
                 }
 
         }
 
 
-        const result = await loadSection(request.name, request.url, request.days, request.category);
+        const result = await loadSection(request.name, request.url, request.days, request.category, request.key);
 
 
         res.status(200).json(result);

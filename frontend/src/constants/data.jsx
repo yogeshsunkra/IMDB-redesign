@@ -1,14 +1,6 @@
 import React from 'react';
-// import {MovieMenu} from '../assets/menu/MovieMenu.svg'
-// import { ReactComponent as AwardsIcon} from '../assets/menu/awards-menu.svg';
-// import { ReactComponent as CelebIcon} from '../assets/menu/celebs-menu.svg';
-// import { ReactComponent as CommunityIcon} from '../assets/menu/community-menu.svg';
-// import { ReactComponent as MovieIcon } from "../assets/menu/movie-menu.svg";
-// import { ReactComponent as TvIcon} from '../assets/menu/tv-menu.svg';
-// import { ReactComponent as WatchIcon} from '../assets/menu/watch-menu.svg';
 
-
- import { homePageSections } from 'src/api/apiCalling';
+import { homePageSections } from 'src/api/apiCalling';
 
 export const menuItems = [
     {
@@ -23,7 +15,7 @@ export const menuItems = [
             },
             {
                 title: "Most Popular Movies",
-                path: "explore/most-popular-movies"
+                path: "explore/week-top-ten"
             },
             {
                 title: "Top Box Office",
@@ -199,33 +191,51 @@ export const queryData =  [
     {
         title : "Week Top 10",
         queryKey : "week-top-ten",
+        aliases: ["week-top-ten"],
+         api : homePageSections,
+    },
+    {
+        title : "What To Watch",
+        queryKey : "week-top-ten",
+        aliases: ["week-top-ten"],
          api : homePageSections,
     },
     {
         title : "Fan Favourites",
-        queryKey : "fan-favourites",
+        queryKey : "fan-fav",
+        aliases: ["fan-fav"],
          api : homePageSections,
     },
     {
         title : "Upcoming Movies",
         queryKey : "upcoming-movies",
+        aliases: ["upcoming-movies"],
+         api : homePageSections,
+    },
+    {
+        title : "Most Popular Celebs",
+        queryKey : "popular-celebrities",
+        aliases: ["popular-celebrities", "most-popular-celebs"],
+        personData: true,
          api : homePageSections,
     },
     {
         title : "Born Today",
         queryKey : "born-today",
+        aliases: ["born-today"],
+        personData: true,
          api : homePageSections,
     },
     {
         title : "Streaming",
         queryKey : "streaming",
+        aliases: ["streaming"],
          api : homePageSections,
     },
 
 
 
 ]
-
 
 
 

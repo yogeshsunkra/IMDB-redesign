@@ -1,9 +1,7 @@
 
-import React, { useEffect, useRef } from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useHomePageSections } from 'src/hooks/useHomePageSections';
 import Slider from '../Slider';
-import { simplifiedApiResponse } from 'src/utils/utilsData';
 
 
 
@@ -11,11 +9,6 @@ import { simplifiedApiResponse } from 'src/utils/utilsData';
 const Streaming = () => {
 
     const [providerIndex, setProviderIndex] = useState(0);
-    const [providerData, setProviderData] = useState([]);
-    const [streamingData, setStreamingData] = useState([]);
-
-
-
 
     const {
         data: sections,
@@ -24,62 +17,22 @@ const Streaming = () => {
         refetch
     } = useHomePageSections("streaming");
 
+    console.log("STREAMing Data : ",  sections)
+    console.log("STREAMing error : ",  error)
 
-    useEffect(() => {
-
-        if (sections && !loading) {
-
-            // console.log(sections, "streamingData");
-
-            setStreamingData(sections?.data?.data);
-            // setProviderIndex = 0;
-
-
-
-            // sections?.streaming?.forEach((item) => {
-
-            //     setStreamingData(item?.data?.data);
-
-
-            // })
-
-
-            if (streamingData) {
-                console.log(streamingData[providerIndex ? providerIndex : 0]?.edges, "streamingData");
-                setProviderData(simplifiedApiResponse(streamingData[providerIndex ? providerIndex : 0]?.edges));
-
-                console.log(providerData, "providerData", providerIndex);
-            }
-
-
-        }
-
-
-
-    }, [sections, providerIndex, streamingData ,loading])
-
-
-    if(error){
-        return(
-            <Error onRetry={refetch}/>
-        )
-        
-    }
+    const streamingData = Array.isArray(sections) ? sections?.data: [];
+    const selectedProvider = streamingData[providerIndex] || streamingData[0] || null;
+    const providerData = selectedProvider?.edges || [];
 
     const handleClick = (index) => {
-
-        if (providerIndex != index) {
+        if (providerIndex !== index) {
             setProviderIndex(index);
-            // setProviderData(simplifiedApiResponse(data));
         }
+    };
 
-        console.log(index, "providerIndex");
-
-    }
-
-    //     const providerData = simplifiedApiResponse(
-    //   streamingData?.[providerIndex]?.edges || []
-    // );
+    // if (error) {
+    //     return <Error onRetry={refetch} className='' />;
+    // }
 
     return (
         <div className='relative w-full h-full py-12'>
@@ -126,7 +79,7 @@ const Streaming = () => {
 
                 </div>
 
-                <Slider items={providerData} loading={loading} query={(item) => item} error={error} />
+                <Slider items={providerData} loading={loading} query={(item) => item} error={error} refetch={refetch}/>
 
 
             </div>

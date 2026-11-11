@@ -13,14 +13,12 @@ const Search = () => {
   const location = useLocation();
 
   const query = params.input;
-  const data = location.state.searchResults;
+  const data = location.state?.searchResults;
 
   useEffect(()=>{
 
-    
-
-      const peopleData = data.filter((item) => !item.q);
-      const titleData = data.filter((item) => item.q);
+      const peopleData = data?.filter((item) => !item.q);
+      const titleData = data?.filter((item) => item.q);
 
       setPeople(peopleData);
       setTitle(titleData);
@@ -34,32 +32,24 @@ const Search = () => {
   },[data])
 
 
-  console.log("SEARCHPAGE", data);
-
-  
-  
- 
-
-
-
   return (
-    <div className=' h-full w-full   '>
+    <div className=' h-full w-full  min-h-screen scroll-smooth'>
       <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-12 py-6'>
-        <p className='h2'>Search <span className='text-n-1'>{query}</span> </p>
+        <p className='h2'>Search <span className='text-n-1'>{`" ${query} "`}</span> </p>
       </div>
 
-      <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-12 py-6'>
-        <div>
+      <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-12 py-6 overflow-y-scroll'>
+        <div className='w-full h-max overflow-y-auto'>
         <span className='relative inline-block px-10  text-2xl text-n-1'>
           <span className=' absolute left-4 w-1 h-full bg-n-1 rounded-xl '></span>
            People</span>
         </div>
 
           {
-            people && (
-              people.map((item,index) => (
+            people?.length>0 && (
+              people?.map((item,index) => (
 
-                <NavLink key = {index} className=' w-full flex items-center border-b-2 border-b-white/10 py-4 '>
+                <NavLink to={`/search/celeb/${item?.id}`} key = {index} className=' w-full flex items-center border-b-2 border-b-white/10 py-4 '>
 
                 <div className='rounded-full mx-2 overflow-hidden w-16 h-16 mr-4 bg-dark-4 '>
                   {
@@ -88,7 +78,7 @@ const Search = () => {
 
       </div>
 
-      <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-8'>
+      <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-8 py-6'>
         <div>
         <span className='relative inline-block px-10  text-2xl text-n-1'>
           <span className=' absolute left-4 w-1 h-full bg-n-1 rounded-xl '></span>
@@ -97,15 +87,15 @@ const Search = () => {
 
 
         {
-            title && (
-              title.map((item,index) => (
+            title?.length > 0 ? (
+              title?.map((item,index) => (
 
-                <NavLink key = {index} className=' w-full flex items-center border-b-2 border-b-white/10 py-4 '>
+                <NavLink to={`/search/title/${item?.id}`} key = {index} className=' w-full flex items-center border-b-2 border-b-white/10 py-4 '>
 
                 <div className='rounded-full mx-2 overflow-hidden w-16 h-16 mr-4 bg-dark-4 '>
                   {
                     item.i ? (
-                      <img src={`${item.i.imageUrl}`} />
+                      <img src={`${item?.i.imageUrl}`} />
                     ) : (
                       <div className="text-lt-2 text-[2rem]  flex items-center justify-center my-[25%]">
                       {item.q ? <IoMdFilm/> : <IoPersonSharp/>}
@@ -115,15 +105,18 @@ const Search = () => {
                   
                 </div>
                 <div>
-                  <h1>{item.l}</h1>
-                  <p>{item.s} </p>
+                  <h1>{item?.l}</h1>
+                  <p>{item?.s} </p>
                 </div>
               </NavLink>
               
 
               ))
-            )
-          }
+            ):(
+              <div>
+                No
+              </div>
+            )          }
 
 
 

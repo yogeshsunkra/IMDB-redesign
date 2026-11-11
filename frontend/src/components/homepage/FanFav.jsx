@@ -51,7 +51,7 @@ const FanFav = () => {
             console.log("RENDERED");
 
 
-            setFanFav(simplifiedApiResponse(sections?.data?.data?.list));
+            setFanFav(sections.data);
 
 
             requestAnimationFrame(() => {

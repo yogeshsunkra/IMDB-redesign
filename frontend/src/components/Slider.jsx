@@ -4,10 +4,18 @@ const RateIcon = lazy(() => import('src/assets/rateIcon.svg?react'));
 const PlayIcon = lazy(() => import('src/assets/playIcon.svg?react'));
 const BookmarkIcon = lazy(() => import('src/assets/bookmarkIcon.svg?react'));
 const Arrow = lazy(() => import('src/assets/arrow.svg?react'));
+const CloseIcon = lazy(() => import("react-icons/io5").then((module) => ({ default: module.IoCloseOutline })));
+const ArrowDownIcon = lazy(() => import("react-icons/io").then((module) => ({ default: module.IoIosArrowDown })));
+const PersonIcon = lazy(() => import("react-icons/io5").then((module) => ({ default: module.IoPersonSharp })));
+const FilmIcon = lazy(() => import("react-icons/io").then((module) => ({ default: module.IoMdFilm })));
+
 const DisabledArrow = lazy(() => import('src/assets/arrowDisabled.svg?react'));
 import { NavLink } from 'react-router-dom';
 import Skeleton from './Skeleton';
 import Error from './Error';
+import MovieAlt from 'src/assets/movieAlt.svg';
+import PersonAlt from 'src/assets/personAlt.svg';
+
 
 const LazyIcon = ({ icon: Icon, className }) => (
     <Suspense fallback={<span className={`inline-block h-5 w-5 ${className || ''}`} />}>
@@ -15,12 +23,15 @@ const LazyIcon = ({ icon: Icon, className }) => (
     </Suspense>
 );
 
-const Slider = ({ items, loading, query, error, type , refetch }) => {
+const Slider = ({ items, loading, query, error, type, refetch }) => {
 
     const sliderRef = useRef(null);
 
     const [boxIndex, setBoxIndex] = useState(0);
     const [visibleCards, setVisibleCards] = useState(1);
+
+    const [canScrollPrev, setCanScrollPrev] = useState(false);
+    const [canScrollNext, setCanScrollNext] = useState(true);
 
 
     const cardWidth = 190;
@@ -31,6 +42,33 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
     /*
         CALCULATE HOW MANY CARDS FIT
     */
+
+    useEffect(() => {
+        const slider = sliderRef.current;
+
+        if (!slider) return;
+
+        const updateScrollState = () => {
+            const { scrollLeft, scrollWidth, clientWidth } = slider;
+
+            setCanScrollPrev(scrollLeft > 0);
+
+            setCanScrollNext(
+                scrollLeft + clientWidth < scrollWidth - 1
+            );
+        };
+
+        updateScrollState();
+
+        slider.addEventListener("scroll", updateScrollState);
+        window.addEventListener("resize", updateScrollState);
+
+        return () => {
+            slider.removeEventListener("scroll", updateScrollState);
+            window.removeEventListener("resize", updateScrollState);
+        };
+    }, [items, loading]);
+
 
     useEffect(() => {
 
@@ -75,51 +113,51 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
         TOTAL PAGES
     */
 
-        if(error){
-            return(
-                <Error onRetry={refetch}/>
-            )
-        }
-
-
+    if (error) {
+        return (
+            <Error onRetry={refetch} />
+        )
+    }
 
     const safeItems = Array.isArray(items) ? items : [];
 
-    const maxIndex =
-        safeItems.length > 0 ? Math.ceil(safeItems.length / visibleCards) - 1 : 0;
 
     /*
         BUTTONS
     */
 
+
+
+
     const handleNext = () => {
 
-        if (boxIndex < maxIndex) {
+        const slider = sliderRef.current;
 
-            setBoxIndex(prev => prev + 1);
+        if (!slider) return;
 
-        }
+
+        slider.scrollBy({
+            left: slider.clientWidth,
+            behavior: 'smooth'
+        });
+
     };
+
 
     const handlePrev = () => {
 
-        if (boxIndex > 0) {
+        const slider = sliderRef.current;
 
-            setBoxIndex(prev => prev - 1);
+        if (!slider) return;
 
-        }
 
+        slider.scrollBy({
+            left: -slider.clientWidth,
+            behavior: 'smooth'
+        });
 
     };
 
-    /*
-        TRANSLATE VALUE
-    */
-
-    const translateValue =
-        boxIndex *
-        visibleCards *
-        (cardWidth + gap);
 
     const loaderArray = Array.from({ length: 7 });
 
@@ -135,18 +173,21 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
 
             <div className='w-full flex items-center justify-end gap-3 p2'>
 
+
                 <button
                     onClick={handlePrev}
-                    className='bg-dark-4 bg-opacity-50  text-white p-2 rounded-full overflow-hidden'
+                    disabled={!canScrollPrev}
+                    className="bg-dark-4 bg-opacity-50 text-white p-2 rounded-full overflow-hidden disabled:opacity-50"
                 >
-                    <LazyIcon icon={Arrow} className='rotate-90' />
+                    <LazyIcon icon={Arrow} className="rotate-90" />
                 </button>
 
                 <button
                     onClick={handleNext}
-                    className='bg-dark-4 bg-opacity-50  text-white p-2 rounded-full overflow-hidden'
+                    disabled={!canScrollNext}
+                    className="bg-dark-4 bg-opacity-50 text-white p-2 rounded-full overflow-hidden disabled:opacity-50"
                 >
-                    <LazyIcon icon={Arrow} className='-rotate-90' />
+                    <LazyIcon icon={Arrow} className="-rotate-90" />
                 </button>
             </div>
 
@@ -163,21 +204,24 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
 
                 <div
                     className={`flex gap-7 transition-transform duration-500 ease-in-out p-4`}
-                    style={{
-                        transform: `translateX(-${translateValue}px)`,
 
-                    }}
                 >
+
+
+                    {/* Data Query  */}
 
                     {
 
                         queryItem?.map((item, index) => {
 
                             const currentItem = query(item);
-                            // console.log(currentItem , "currentItem");
 
                             return (
 
+                                // Differentiating Celeb and Title Cards here....
+
+
+                                //*************Celeb Cards**************
                                 currentItem?.id?.toString().toLowerCase().startsWith("n", 0) || type === "celeb" ?
                                     <div
 
@@ -189,19 +233,15 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
                                         }}
                                     >
 
-                                        <Skeleton loading={loading} className='relative overflow-hidden !rounded-full w-full h-full  aspect-[3/3] ' skeletonClass='rounded-full'
-                                            style={{
-                                                // width : `${cardWidth}`,
-                                                // height : `${cardWidth}`,
-                                            }}>
+                                        <Skeleton loading={loading} className='relative overflow-hidden !rounded-full w-full h-full  aspect-[3/3] bg-dark-4' skeletonClass='rounded-full'>
 
                                             <NavLink
                                                 to={(`/search/celeb/${currentItem?.id}`)}>
 
                                                 <img
                                                     id={currentItem?.id}
-                                                    src={currentItem?.image || currentItem?.primaryImage}
-                                                    alt="No image"
+                                                    src={currentItem?.image || currentItem?.primaryImage || PersonAlt}
+                                                    alt={<LazyIcon icon={PersonIcon} />}
                                                     loading='lazy'
                                                     className='aspect-[3/3] w-full object-cover object-top text-center '
                                                 />
@@ -243,7 +283,7 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
                                                 <img
                                                     id={currentItem?.id}
                                                     src={currentItem?.image || currentItem?.primaryImage}
-                                                    alt={currentItem?.title || currentItem?.primaryTitle}
+                                                    alt={<LazyIcon icon={FilmIcon} /> || currentItem?.primaryTitle}
                                                     loading='lazy'
                                                     className='aspect-[2/3] w-full object-cover bg-dark-3'
                                                 />
@@ -261,6 +301,7 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
                                         <div className='text-white mt-2 grid grid-flow-2 px-2 py-auto gap-4 flex-shrink-0'>
 
                                             <div className='flex flex-col gap-4'>
+
                                                 <Skeleton loading={loading} className='flex gap-4 items-center '>
                                                     <div className='flex items-center gap-1'>
                                                         <LazyIcon icon={RatingIcon} />
@@ -272,7 +313,11 @@ const Slider = ({ items, loading, query, error, type , refetch }) => {
 
 
                                                 <Skeleton loading={loading} className='flex h-14 items-start ' skeletonClass='bg-dark-5/30'>
-                                                    <p className='line-clamp-2 overflow-hidden'>{currentItem?.title || currentItem?.primaryTitle}</p>
+                                                    <NavLink
+                                                        to={`/search/title/${currentItem?.id}`}
+                                                    >
+                                                        <p className='line-clamp-2 overflow-hidden'>{currentItem?.title || currentItem?.primaryTitle}</p>
+                                                    </NavLink>
                                                 </Skeleton>
 
                                             </div>
