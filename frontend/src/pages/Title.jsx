@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { useRef, useMemo } from 'react'
 import { useParams } from 'react-router-dom';
 import LazyComponent from 'src/components/LazyComponent';
 import Slider from 'src/components/Slider';
@@ -13,13 +12,10 @@ const Title = () => {
 
   const [activeIndex, setActiveIndex] = useState();
   const [titleData, setTitleData] = useState();
-  const [credits, setCredits] = useState();
-
-  const box = useRef(null);
+  
 
   const params = useParams();
   const id = params.id
-  console.log(id);
 
 
   const {
@@ -38,8 +34,6 @@ const Title = () => {
     if (movieData && !loading) {
       setTitleData(movieData)
 
-      console.log(titleData, "Title PAGE")
-      // console.log(titleData?.images?.items, "Person Data")
 
       const visitedItems = {
         name: `${titleData?.title}`,
@@ -55,20 +49,11 @@ const Title = () => {
 
 
 
-  const handleToggle = (index) => {
 
-    if (activeIndex !== index) {
-      setActiveIndex(index);
-    }
-    else {
-      setActiveIndex(null)
-    }
-
-  }
 
   if (error) {
     return (
-      <Error onRetry={refetch} className='!min-h-screen' />
+      <Error onRetry={refetch} className='!min-h-screen' message={error.message} />
     )
   }
 
@@ -145,7 +130,7 @@ const Title = () => {
                     <div className="w-full h-max flex gap-4 overflow-x-scroll " style={{
                       scrollbarWidth: "none"
                     }}>
-                      {titleData?.interests.map((text, index) => {
+                      {titleData?.interests?.map((text, index) => {
                         return (
 
                           <div key={index} className="w-max h-max rounded-2xl py-2 px-4 text-nowrap bg-dark-1/10 cursor-pointer backdrop-blur-3xl">{text}</div>
@@ -166,7 +151,7 @@ const Title = () => {
                     <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2'>
                       <span className='h-full'>Director</span>
 
-                      {titleData?.directors.map((item, index) => {
+                      {titleData?.directors?.map((item, index) => {
                         return (
 
                           <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
@@ -180,7 +165,7 @@ const Title = () => {
                     <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2 flex-wrap'>
                       <span className=''>Writers</span>
 
-                      {titleData?.writers.map((item, index) => {
+                      {titleData?.writers?.map((item, index) => {
                         return (
 
                           <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700 text-nowrap">{item?.name}</a>
@@ -227,50 +212,6 @@ const Title = () => {
             <div className='w-full flex justify-center bg-dark-3 py-8'>
               <div className='w-full flex flex-col gap-16  xl:w-[80%] p-8'>
 
-                {/* <div className='border-[1px] border-n-1 rounded-md overflow-hidden mb-12'>
-                  <div className='w-full bg-n-1 h-8'></div>
-                  <Skeleton loading={loading} className='flex my-4 relative h-8'>
-                    <h1 className='h4-bold text-n-1 mx-2 inline-block'>Awards</h1>
-                    <p className='p text-lt-2 '>{`${titleData?.awards?.wins} wins & ${titleData?.awards?.nominations} Nominations`}</p>
-                    <div className='absolute right-10'> X </div>
-                  </Skeleton>
-                </div> */}
-
-
-                {/* Images  */}
-                {/* <div className='my-32 flex flex-col gap-4'>
-                  <div>
-                    <span className='relative inline-block px-4  text-2xl text-n-1'>
-                      <span className=' absolute left-0 w-1 h-full bg-n-1 rounded-xl '></span>
-                      Photos</span>
-                  </div>
-
-                  <Skeleton loading={loading} className='flex  flex-wrap  w-full h-full gap-2 lg:gap-4 overflow-hidden p-8 clamp ' skeletonClass='h-[500px]' >
-
-
-                    {titleData?.thumbnails?.map((item, index) => {
-
-                      if (index <= 6) {
-
-                        return (
-                          <div key={index} className='w-max h-max rounded-xl overflow-hidden bg-dark-4/30'>
-                            <img className='  object-contain min-w-max aspect-[2/3]  min-h-[calc(82.6px)]  xl:min-h-[calc(82.6px)] '
-                              src={`${item?.url} `} loading='lazy'
-                            />
-                          </div>
-
-                        )
-                      }
-                    })}
-
-                  </Skeleton>
-
-
-
-                </div> */}
-
-                { }
-
                 {/* Cast */}
                 <div className='mb-32'>
                   <div>
@@ -315,7 +256,7 @@ const Title = () => {
 
                         <div className="flex gap-8 items-center">
                           <h1 className='h4'>Director</h1>
-                          <span className='p1 text-dark-2 font-bold'> {titleData?.directors.map((item, index) => {
+                          <span className='p1 text-dark-2 font-bold'> {titleData?.directors?.map((item, index) => {
                             return (
 
                               <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>

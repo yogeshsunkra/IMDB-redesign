@@ -1,22 +1,25 @@
 
 import Person from "../models/celeb.model.js";
 import axios from "axios";
-import express from "express";
-import dotenv from "dotenv";
 import { celebApiResponseService } from "../services/celebApiResponseService.js";
+import { optimizeResponseImage } from "../services/imageOptimizationService.js";
 
 const celebController = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // console.log(id, "PARAMS ID");
+        
 
         // Check cache
         let person = await Person.findOne({ id });
+        
 
         if (person) {
             // console.log("Found in database");
-            return res.status(200).json(person);
+            let optimizedData = await optimizeResponseImage(person)
+
+            // console.log("OPtimized Data",optimizedData ,"**********")
+            return res.status(200).json(optimizedData._doc);
         }
 
         console.log("Person not found. Fetching from API...");
@@ -107,10 +110,10 @@ const celebController = async (req, res) => {
 
         await person.save();
 
-        // console.log("Saved to database");
-        // console.log(personData, "person Data");
 
+        // let optimizedData = await optimizeResponseImage(person)
         return res.status(200).json(person);
+
     } catch (err) {
         console.error("AXIOS ERROR:", err.response?.data || err.message);
 

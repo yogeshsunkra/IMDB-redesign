@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useHomePageSections } from 'src/hooks/useHomePageSections';
 import Slider from '../Slider';
+import { NavLink } from 'react-router-dom';
 
 
 
@@ -17,10 +18,9 @@ const Streaming = () => {
         refetch
     } = useHomePageSections("streaming");
 
-    console.log("STREAMing Data : ",  sections)
-    console.log("STREAMing error : ",  error)
+ 
 
-    const streamingData = Array.isArray(sections) ? sections?.data: [];
+    const streamingData = Array.isArray(sections) ? sections?.data : [];
     const selectedProvider = streamingData[providerIndex] || streamingData[0] || null;
     const providerData = selectedProvider?.edges || [];
 
@@ -49,16 +49,20 @@ const Streaming = () => {
 
             <div className='w-full flex flex-col '>
 
-                <div className=' flex flex-col px-4 py-2 gap-4  items-center'>
+                <NavLink to="/search/explore/streaming">
 
-                    <div className='w-full flex gap-4 items-center justify-start'>
-                        <span className='px-1 py-2 bg-n-1 rounded-full' />
-                        <h1 className='h3 text-dark-1'>Streaming</h1>
+                    <div className=' flex flex-col px-4 py-2 gap-4  items-center'>
+
+                        <div className='w-full flex gap-4 items-center justify-start'>
+                            <span className='px-1 py-2 bg-n-1 rounded-full' />
+                            <h1 className='h3 text-dark-1 hover:text-n-1'>Streaming</h1>
+
+                        </div>
+
 
                     </div>
 
-                    <p> </p>
-                </div>
+                </NavLink>
 
                 <div className='min-w-full h-max flex gap-4 p-4 overflow-y-scroll'
                     style={{
@@ -67,7 +71,7 @@ const Streaming = () => {
 
                     {streamingData?.map((item, index) => {
                         return (
-                            <button key={index} className={`p-2 px-4 items-center text-nowrap w-max justify-center rounded-xl bg-dark-4/50  ${providerIndex == index ? " text-n-1 ": " text-white"}`} onClick={() => handleClick(index)}
+                            <button key={index} className={`p-2 px-4 items-center text-nowrap w-max justify-center rounded-xl bg-dark-4/50  ${providerIndex == index ? " text-n-1 " : " text-white"}`} onClick={() => handleClick(index)}
 
                             >
                                 {item.providerName}
@@ -79,7 +83,7 @@ const Streaming = () => {
 
                 </div>
 
-                <Slider items={providerData} loading={loading} query={(item) => item} error={error} refetch={refetch}/>
+                <Slider items={providerData} loading={loading} query={(item) => item} error={error} refetch={refetch} />
 
 
             </div>

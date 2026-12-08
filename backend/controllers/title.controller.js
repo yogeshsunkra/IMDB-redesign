@@ -1,21 +1,25 @@
 import Title from "../models/title.model.js";
 import axios from "axios";
-import express from "express";
-import dotenv from "dotenv";
 import { titleApiResponseService } from '../services/titleApiResponseService.js';
+import {optimizeResponseImage} from '../services/imageOptimizationService.js'
+
 
 const titleController = async (req, res) => {
     try {
         const { id } = req.params;
 
-        console.log(id, "PARAMS ID");
-
         // Check cache
         let title = await Title.findOne({ id });
 
         if (title) {
-            console.log("Found in database");
-            return res.status(200).json(title);
+            
+
+             let clientResponse = await optimizeResponseImage(title);
+
+
+            console.log(clientResponse);
+
+            return res.status(200).json(clientResponse._doc);
         }
 
         console.log("Title not found. Fetching from API...");
@@ -53,7 +57,7 @@ const titleController = async (req, res) => {
                     },
                 };
                 const response = await axios.request(options);
-                console.log(response.data,"Result");
+                console.log(response.data, "Result");
                 const result = response.data;
 
 
@@ -75,11 +79,12 @@ const titleController = async (req, res) => {
                 console.error("Request Failed:", result.reason?.response?.data || result.reason);
 
                 // Optional: keep failed requests as null
-                titleData[result.reason] = null;
+                titleData[reason] = result.reason;
+                
             }
         });
 
-        // Save to MongoDB
+
         title = new Title({
             id,
             data: titleApiResponseService(titleData),
@@ -88,16 +93,22 @@ const titleController = async (req, res) => {
 
         await title.save();
 
-        console.log("Saved to database");
-        // console.log(titleApiResponseService(titleData), "title Data");
 
-        return res.status(200).json(title);
+        let clientResponse = await optimizeResponseImage(title);
+        console.log(clientResponse);
+
+        return res.status(200).json(clientResponse._doc);
+
+
     } catch (err) {
+
+        console.log("Controller Error")
         console.error("AXIOS ERROR:", err.response?.data || err.message);
 
         return res.status(500).json({
             success: false,
             error: err.response?.data || err.message,
+            status: err.status
         });
     }
 };

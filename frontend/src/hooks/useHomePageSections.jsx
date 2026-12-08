@@ -8,17 +8,6 @@ export const useHomePageSections = (key) => {
     queryKey: [key],
     queryFn: async () => {
       const data = await homePageSections(key);
-
-      console.log(data , "TANSTACK DATA");
-      console.log( "TANSTACK API HIT");
-      // console.log(isloading , "LOADING")
-
-      // return data.reduce((acc, item) => {
-      //   acc[item.category] ??= [];
-      //   acc[item.category].push(item);
-      //   return acc;
-      // }, {});
-
       return data;
     },
 

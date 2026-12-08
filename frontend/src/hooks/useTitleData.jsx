@@ -8,7 +8,6 @@ export const useTitleData = (id) =>{
         queryKey : ["Title",id],
         queryFn : async () => {
          const data = await titleData(id);
-         console.log("Title TANSTACK",data.data);
          return data.data;
         },
         

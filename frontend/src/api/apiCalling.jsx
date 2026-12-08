@@ -1,59 +1,51 @@
-import React from "react";
+
 import axios from "axios";
+
 
 
 export const AutoComplete = async (input) => {
 
 
-	console.log("AutoComplete API CALL")
 
 	//Api Call 
 
 
 	const options = {
 		method: 'GET',
-		url: 'https://imdb-com.p.rapidapi.com/auto-complete',
+		url: `${import.meta.env.VITE_RAPID_API_HOST}`,
 		params: { query: input },
 		headers: {
-			'x-rapidapi-key': '39870e17b3mshfb238bcfd1a9944p199473jsneaa09393eaf2',
-			'x-rapidapi-host': 'imdb-com.p.rapidapi.com',
+			'x-rapidapi-key': `${import.meta.env.VITE_API_KEY}`,
 			'Content-Type': 'application/json'
 		}
 	};
 
 	try {
 		const response = await axios.request(options);
-		console.log(response.data);
+		
 		const data = response?.data?.data
 		return data
 	} catch (error) {
 		console.error(error);
+		throw error
 	}
 
-
-
-
 }
-
-
-
-
 
 
 
 export const homePageSections = async (key) => {
 
 	try {
-		console.log(key, "API KEY ")
-		const response = await axios.get(`http://localhost:5000/api/v1/home_page/${key}`);
+
+		console.log(import.meta.env.VITE_HOMEPAGE_URL,'env')
+		const response = await axios.get(`${import.meta.env.VITE_HOMEPAGE_URL}/${key}`);
 
 		const data = await response.data;
 
-
-		console.log("data fetched ", data);
 		return data;
 	} catch (error) {
-		console.error(error, "NOW");
+		
 		throw error;
 	}
 
@@ -63,14 +55,14 @@ export const homePageSections = async (key) => {
 export const celebData = async (id) => {
 
 	try {
-		const response = await axios.get(`http://localhost:5000/api/v1/person/${id}`);
+		const response = await axios.get(`${import.meta.env.VITE_CELEB_URL}/${id}`);
 
 		const data = await response.data;
-		console.log("data fetched");
+		
 		return data;
 	} catch (error) {
-		console.error(error, "NOW");
-		throw error;
+		console.error(error);
+		throw error.message;
 	}
 
 
@@ -79,13 +71,12 @@ export const celebData = async (id) => {
 export const titleData = async (id) => {
 
 	try {
-		const response = await axios.get(`http://localhost:5000/api/v1/title/${id}`);
+		const response = await axios.get(`${import.meta.env.VITE_TITLE_URL}/${id}`);
 
-		const data = await response.data;
-		console.log("data fetched");
+		const data = await response?.data;
 		return data;
 	} catch (error) {
-		console.error(error, "NOW");
+		console.error(error);
 		throw error;
 	}
 

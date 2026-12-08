@@ -1,4 +1,4 @@
-import express from "express";
+
 import dotenv from "dotenv";
 import HomepageSection from "../models/home.model.js";
 import axios from "axios";
@@ -149,7 +149,7 @@ const homePageController = async (req, res) => {
 
                                         }//if not found .. creates new object
                                 );
-                                return ({ name, data: result, category });
+                                return ({ name, data:result, category });
                         }
 
                 } catch (error) {

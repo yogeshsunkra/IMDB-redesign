@@ -2,12 +2,10 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors"
 import { connectDB } from "./config/db.js";
-import axios from "axios";
 import homePageController from './controllers/homePage.controller.js';
 import titleController from "./controllers/title.controller.js";
 import celebController from "./controllers/celeb.controller.js";
-// import dns from "dns";
-// dns.setDefaultResultOrder("ipv4first");
+
 
 
 dotenv.config(); 

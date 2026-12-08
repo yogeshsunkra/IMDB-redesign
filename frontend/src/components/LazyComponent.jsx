@@ -19,7 +19,7 @@ const LazyComponent = ({children}) => {
             },
             {
                 threshold : 0.1,
-                rootMargin : "200px"
+                rootMargin : "300px"
             }
         )
 

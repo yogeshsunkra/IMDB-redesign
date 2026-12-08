@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import LazyComponent from './LazyComponent';
 
 const ImageGallery = ({ images = [], title = 'Photos', loading = false }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -7,9 +8,9 @@ const ImageGallery = ({ images = [], title = 'Photos', loading = false }) => {
   const thumbnailSliderRef = useRef(null);
   const safeImages = Array.isArray(images) ? images.filter((item) => item?.image || item?.url) : [];
 
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [images]);
+  // useEffect(() => {
+  //   setSelectedIndex(0);
+  // }, [images]);
 
   useEffect(() => {
     const slider = thumbnailSliderRef.current;
@@ -93,7 +94,10 @@ const ImageGallery = ({ images = [], title = 'Photos', loading = false }) => {
                   aria-label={`View ${title.toLowerCase()} photo ${index + 1}`}
                   aria-pressed={false}
                 >
-                  <img className="h-full w-full object-cover" src={imageUrl} alt="" loading="lazy" />
+
+                  <LazyComponent>
+                    <img className="h-full w-full object-cover" src={imageUrl} alt="" loading="lazy" />
+                  </LazyComponent>
                 </button>
               );
             })}

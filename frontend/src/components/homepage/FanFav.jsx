@@ -1,9 +1,7 @@
 
 import React from 'react';
-import  { useState, useEffect, useRef } from 'react';
-import RatingIcon from 'src/assets/ratingIcon.svg?react';
-import WatchedIcon from 'src/assets/watchedIcon.svg?react';
-import { simplifiedApiResponse } from 'src/utils/utilsData';
+import { useState, useEffect, useRef } from 'react';
+import { NavLink } from 'react-router-dom';
 import Slider from '../Slider';
 import { useHomePageSections } from 'src/hooks/useHomePageSections';
 import Error from '../Error';
@@ -15,7 +13,7 @@ const FanFav = () => {
 
     const ref = useRef();
 
-    const key = ""
+    
 
     const {
         data: sections,
@@ -24,19 +22,7 @@ const FanFav = () => {
         refetch
     } = useHomePageSections("fan-fav");
 
-    // const toCamelCase = (str) => {
-    //     return str
-    //         .trim()
-    //         .toLowerCase()
-    //         .replace(/[^a-z0-9 ]/g, "") // remove special chars
-    //         .split(/\s+/) // handle multiple spaces
-    //         .map((word, index) =>
-    //             index === 0
-    //                 ? word
-    //                 : word.charAt(0).toUpperCase() + word.slice(1)
-    //         )
-    //         .join("");
-    // };
+
 
     useEffect(() => {
 
@@ -46,7 +32,7 @@ const FanFav = () => {
 
         if (!loading && sections && !isRendered && !error) {
 
-                    console.log("ERROR FAN FAV",error);
+            console.log("ERROR FAN FAV", error);
 
             console.log("RENDERED");
 
@@ -63,9 +49,9 @@ const FanFav = () => {
 
     }, [sections, loading, isRendered])
 
-    if(error){
-        return(
-            <Error onRetry = {refetch}/>
+    if (error) {
+        return (
+            <Error onRetry={refetch}  />
         )
     }
 
@@ -80,16 +66,21 @@ const FanFav = () => {
 
             <div className='w-full h-full flex flex-col' >
 
-                <div className=' flex flex-col px-4 py-2 gap-4  items-center'>
+                <NavLink to="/search/explore/fan-fav">
 
-                    <div className='w-full flex gap-4  justify-start'>
-                        <span className='px-1 py-2 bg-n-1 rounded-full' />
-                        <h1 className='h3 text-dark-1'>Fan Favourites</h1>
+                    <div className=' flex flex-col px-4 py-2 gap-4  items-center'>
+
+
+
+                        <div className='w-full flex gap-4  justify-start'>
+                            <span className='px-1 py-2 bg-n-1 rounded-full' />
+                            <h1 className='h3 text-dark-1 hover:text-n-1'>Fan Favourites</h1>
+
+                        </div>
+
 
                     </div>
-
-                    <p> </p>
-                </div>
+                </NavLink>
 
                 <Slider items={fanFav} loading={loading} query={(item) => item} error={error} refetch={refetch} />
 

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { useRef, useMemo } from 'react'
 import { useParams } from 'react-router-dom';
 import LazyComponent from 'src/components/LazyComponent';
 import Skeleton from 'src/components/Skeleton';
@@ -18,7 +17,6 @@ const Celeb = () => {
   const [personData, setPersonData] = useState();
   const [credits, setCredits] = useState();
 
-  const box = useRef(null);
 
 
   const params = useParams();
@@ -86,7 +84,7 @@ const Celeb = () => {
 
   if (error) {
     return (
-      <Error onRetry={refetch} className='!min-h-screen' />
+      <Error onRetry={refetch} className='!min-h-screen' message={error.message} />
     )
   }
 
@@ -139,8 +137,8 @@ const Celeb = () => {
                 <div className='w-full h-full grid grid-cols-5 gap-4 '>
 
                   {/* video player */}
-                  <div className='w-full min-h-52 col-span-5 order-1 md:order-2 md:col-span-4 lg:col-span-3'>
-                    <Skeleton loading={loading} className='w-full min-h-52 rounded-lg bg-black'>
+                  <div className='w-full h-full min-h-52  col-span-5 order-1 md:order-2 md:col-span-4 lg:col-span-3'>
+                    <Skeleton loading={loading} className='w-full h-full min-h-52 rounded-lg bg-black'>
                       <VideoPlayer videos={personData?.videos} poster={personData?.image} title={`${personData?.name} videos`} />
                     </Skeleton>
                   </div>
@@ -157,9 +155,8 @@ const Celeb = () => {
                   {/* profile photo */}
                   <Skeleton loading={loading} className={`w-full h-full rounded-r-2xl rounded-bl-2xl overflow-hidden col-span-2 order-3 aspect-[2/3]  
               md:order-1 md:col-span-1 bg-dark-2/20 `} >
-                    <img className='text-center object-cover object-center aspect-[2/3]' src={personData?.image}
-                      alt="No Image"
-                      loading="lazy" />
+                    <img className='text-center object-cover object-center aspect-[2/3]' src={personData?.image || "src/assets/personAlt.svg)`"}
+                      loading="lazy" style={{ backgroundImage: `url(src/assets/personAlt.svg)` }} />
                   </Skeleton>
 
                   {/* synopsis */}
@@ -199,7 +196,7 @@ const Celeb = () => {
                   <Skeleton loading={loading} className='flex my-4 relative h-8'>
                     <h1 className='h4-bold text-n-1 mx-2 inline-block'>Awards</h1>
                     <p className='p text-lt-2 '>{`${personData?.awards?.wins} wins & ${personData?.awards?.nominations} Nominations`}</p>
-                    <div className='absolute right-10'> X </div>
+                    
                   </Skeleton>
                 </div>
 
@@ -291,9 +288,15 @@ const Celeb = () => {
                                             <div className='flex gap-2'>
 
                                               <div className='w-12 h-max bg-lt-2 h4-bold text-dark-5 overflow-hidden rounded-tr-xl'>
-                                                <img className='text-center object-cover object-center aspect-[2/3]' src={item?.image}
-                                                  alt="No Image"
-                                                  loading="lazy" />
+
+                                                <LazyComponent>
+
+
+                                                  <img className='text-center object-cover object-center aspect-[2/3]' src={item?.image}
+                                                    alt="No Image"
+                                                    loading="lazy" />
+
+                                                </LazyComponent>
                                               </div>
                                             </div>
                                             <div>
@@ -321,9 +324,6 @@ const Celeb = () => {
                                     })}
 
                                   </div>
-
-
-
 
                                   <div className='absolute right-0 top-0' >V</div>
                                 </div>
@@ -500,38 +500,6 @@ const Celeb = () => {
 
                 </div>
 
-
-                {/* FAQs */}
-
-                {/* <div className='flex flex-col gap-8'>
-
-                  <div>
-                    <span className='relative inline-block px-4  text-2xl text-n-1'>
-                      <span className=' absolute left-0 w-1 h-full bg-n-1 rounded-xl '></span>
-                      FAQs</span>
-                  </div>
-
-                  <div className='flex justify-between py-4 border-b-2
-                    border-lt-2/60'>
-                    <div className='flex gap-2'>
-
-                      <div className='w-8 h-12 bg-lt-2 h4-bold text-dark-5 '>
-                        +
-                      </div>
-                      <div>
-                        <h1 className='h4'>The Raja Saab</h1>
-                        <span className='p1 text-blue-700'>In production</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h1>2025</h1>
-                    </div>
-
-                  </div>
-
-
-                </div> */}
 
 
               </div>

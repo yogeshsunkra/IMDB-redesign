@@ -7,6 +7,7 @@ import Tiktok from 'src/assets/footer/tiktok.svg?react';
 import Facebook from 'src/assets/footer/facebook.svg?react';
 import Company from 'src/assets/footer/company.svg?react';
 import AdsBtn from 'src/assets/footer/adsBtn.svg?react';
+import QrCode from 'src/assets/footer/qrcode_github.png';
 
 
 const Footer = () => {
@@ -119,11 +120,15 @@ const Footer = () => {
                     {/* QR */}
                     <div className="hidden lg:flex w-full h-[stretch] justify-between items-center   lg:border-2 lg:border-dark-2 rounded-lg overflow-hidden  gap-4 px-4">
                         <div className='flex flex-col'>
-                            <p className='hidden lg:flex h4-bold'>Get the IMDB App</p>
-                            <p className='hidden lg:flex text-dark-2/50'>For Andriod & IOS</p>
+                            <p className='hidden lg:flex h4-bold'>Visit Github Repo</p>
+                            <p className='hidden lg:flex text-dark-2/50'>Scan QR</p>
                         </div>
 
-                        <div className='w-32 h-full border-2 border-white'></div>
+                        <div className='w-32 h-full border-2 border-white'>
+                            <img
+                            src={QrCode}
+                            loading = 'lazy'/>
+                        </div>
 
 
                     </div>

@@ -1,4 +1,5 @@
 
+import { generateImageHash } from "./generateImageHash.js";
 
 
 export const simplifiedHomePageResponse = (items) => {
@@ -87,6 +88,8 @@ export const simplifiedHomePageResponse = (items) => {
 export const simplifiedTitleResponse = (data) => {
   if (!data) return null;
 
+  console.log("Simplified Title Response")
+
   return {
     id: data?.overview?.id,
     title: data?.overview?.primaryTitle,
@@ -94,7 +97,10 @@ export const simplifiedTitleResponse = (data) => {
     type: data?.overview?.type,
     description: data?.overview?.description,
 
-    image: data?.overview?.primaryImage,
+    image: {
+      url:data?.overview?.primaryImage,
+      hash:generateImageHash( data?.overview?.primaryImage),
+    },
     trailer: data?.overview?.trailer,
 
     releaseDate: data?.overview?.releaseDate,
@@ -135,7 +141,10 @@ export const simplifiedTitleResponse = (data) => {
       data?.overview?.cast?.map((person) => ({
         id: person?.id,
         name: person?.fullName,
-        image: person?.primaryImage,
+        image: {
+          url:person?.primaryImage,
+          hash:generateImageHash(person?.primaryImage)
+        },
         role: person?.job,
         characters: person?.characters || [],
       })) || [],
@@ -145,7 +154,10 @@ export const simplifiedTitleResponse = (data) => {
         id: title?.id,
         title: title?.primaryTitle,
         type: title?.type,
-        image: title?.primaryImage,
+        image: {
+          url: title?.primaryImage,
+          hash: generateImageHash(title?.primaryImage)
+        },
         releaseDate: title?.releaseDate,
         year: title?.startYear,
         rating: title?.averageRating,
@@ -155,149 +167,7 @@ export const simplifiedTitleResponse = (data) => {
 };
 
 
-// export const simplifiedTitleResponse = (data) => {
-//   const movie = data;
 
-//   if (!movie) return null;
-
-//   return {
-//     // Basic
-//     id: movie?.id,
-//     title: movie?.titleText?.text,
-//     originalTitle: movie?.originalTitleText?.text,
-//     type: movie?.titleType?.text,
-//     certificate: movie?.certificate?.rating,
-//     isAdult: movie?.isAdult,
-
-//     // Release
-//     releaseDate: {
-//       day: movie?.releaseDate?.day,
-//       month: movie?.releaseDate?.month,
-//       year: movie?.releaseDate?.year,
-//     },
-//     releaseYear: movie?.releaseYear?.year,
-
-//     // Runtime
-//     runtime: movie?.runtime?.displayableProperty?.value?.plainText,
-//     runtimeSeconds: movie?.runtime?.seconds,
-
-//     // Ratings
-//     rating: movie?.ratingsSummary?.aggregateRating,
-//     voteCount: movie?.ratingsSummary?.voteCount,
-//     metascore: movie?.metacritic?.metascore?.score,
-
-//     // Meter Ranking
-//     meterRanking: {
-//       rank: movie?.meterRanking?.currentRank,
-//       change: movie?.meterRanking?.rankChange?.difference,
-//       direction: movie?.meterRanking?.rankChange?.changeDirection,
-//     },
-
-//     // Images
-//     poster: movie?.primaryImage?.url,
-//     posterCaption: movie?.primaryImage?.caption?.plainText,
-//     totalImages: movie?.images?.total,
-
-//     // Plot
-//     plot: movie?.plot?.plotText?.plainText,
-
-//     // Production
-//     productionStatus:
-//       movie?.productionStatus?.currentProductionStage?.text,
-
-//     productionCompany:
-//       movie?.production?.edges?.map(
-//         company => company?.node?.company?.companyText?.text
-//       ) || [],
-
-//     // Genres
-//     genres:
-//       movie?.genres?.genres?.map(genre => genre?.text) || [],
-
-//     // Keywords
-//     keywords:
-//       movie?.keywords?.edges?.map(
-//         keyword => keyword?.node?.text
-//       ) || [],
-
-//     // Interests
-//     interests:
-//       movie?.interests?.edges?.map(
-//         interest => interest?.node?.primaryText?.text
-//       ) || [],
-
-//     // Directors
-//     directors:
-//       movie?.directorsPageTitle?.flatMap(section =>
-//         section?.credits?.map(
-//           director => ({
-//             id: director?.name?.id,
-//             name: director?.name?.nameText?.text,
-//           })
-//         )
-//       ) || [],
-
-//     // Writers
-//     writers:
-//       movie?.principalCredits
-//         ?.find(item => item?.category?.id === "writer")
-//         ?.credits?.map(writer => ({
-//           id: writer?.name?.id,
-//           name: writer?.name?.nameText?.text,
-//         })) || [],
-
-//     // Cast
-//     cast:
-//       movie?.castPageTitle?.edges?.map(actor => ({
-//         id: actor?.node?.name?.id,
-//         name: actor?.node?.name?.nameText?.text,
-//       })) || [],
-
-//     // Videos
-//     trailers:
-//       movie?.primaryVideos?.edges?.map(video => ({
-//         id: video?.node?.id,
-//         title: video?.node?.name?.value,
-//         description: video?.node?.description?.value,
-//         thumbnail: video?.node?.thumbnail?.url,
-//         runtime: video?.node?.runtime?.value,
-//         preview:
-//           video?.node?.previewURLs?.[0]?.url,
-//         video:
-//           video?.node?.playbackURLs?.[0]?.url,
-//       })) || [],
-
-//     // Country
-//     countries:
-//       movie?.countriesOfOrigin?.countries?.map(
-//         country => country?.id
-//       ) || [],
-
-//     // Statistics
-//     reviews: movie?.reviews?.total,
-//     criticReviews: movie?.criticReviewsTotal?.total,
-//     trivia: movie?.triviaTotal?.total,
-//     watchlist:
-//       movie?.engagementStatistics?.watchlistStatistics?.displayableCount?.text,
-
-//     // Featured Review
-//     featuredReview: movie?.featuredReviews?.edges?.[0]
-//       ? {
-//         author:
-//           movie.featuredReviews.edges[0].node.author.nickName,
-//         rating:
-//           movie.featuredReviews.edges[0].node.authorRating,
-//         summary:
-//           movie.featuredReviews.edges[0].node.summary.originalText,
-//         review:
-//           movie.featuredReviews.edges[0].node.text.originalText
-//             .plainText,
-//         date:
-//           movie.featuredReviews.edges[0].node.submissionDate,
-//       }
-//       : null,
-//   };
-// };
 
 export const simplifiedPersonResponse = (data) => {
   const overview = data?.overview?.data?.name || {};
@@ -310,7 +180,10 @@ export const simplifiedPersonResponse = (data) => {
 
     id: overview?.id,
     name: overview?.nameText?.text,
-    image: overview?.primaryImage?.url,
+    image: {
+      url:overview?.primaryImage?.url,
+      hash:generateImageHash(overview?.primaryImage?.url)
+    },
     bio: overview?.bio?.text?.plainText,
     birthName: overview?.birthName?.text,
     birthDate: overview?.birthDate?.displayableProperty?.value?.plainText,
@@ -329,7 +202,10 @@ export const simplifiedPersonResponse = (data) => {
       id: node?.title?.id,
       title: node?.title?.titleText?.text,
       originalTitle: node?.title?.originalTitleText?.text,
-      image: node?.title?.primaryImage?.url,
+      image: {
+        url:node?.title?.primaryImage?.url,
+        hash:generateImageHash(node?.title?.primaryImage?.url)
+      },
       year: node?.title?.releaseYear?.year,
       releaseDate: node?.title?.releaseDate,
       rating: node?.title?.ratingsSummary?.aggregateRating,
@@ -362,7 +238,10 @@ export const simplifiedPersonResponse = (data) => {
       items:
         images?.edges?.map(({ node }) => ({
           id: node?.id,
-          image: node?.url,
+          image:{
+            url:node?.url,
+            hash:generateImageHash(node?.url)
+          },
           caption: node?.caption?.plainText,
           type: node?.type,
 

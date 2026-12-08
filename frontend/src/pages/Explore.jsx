@@ -1,12 +1,15 @@
 
 import { useQuery } from '@tanstack/react-query';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo , useRef } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
 import { queryData } from 'src/constants/data';
 import RatingIcon from 'src/assets/ratingIcon.svg?react';
 import Pagination from 'src/components/Pagination';
 import Loading from 'src/components/Loading';
-import PersonAlt from 'src/assets/personAlt.svg';
+import PersonAlt from 'src/assets/personAlt.svg?react';
+import MovieAlt from 'src/assets/movieAlt.svg?react';
+import LazyComponent from 'src/components/LazyComponent';
+
 
 const ITEMS_PER_PAGE = 10;
 
@@ -300,9 +303,26 @@ const Explore = () => {
     // RESET PAGE
     // -------------------------
 
+
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+        containerRef.current?.scrollTo({
+            top: 0,
+            left:0,
+            behavior: 'instant',
+        });
+    }, [page]);
+
     useEffect(() => {
         setPage(1);
     }, [filters, search, sort]);
+
+    //  useEffect(() => {
+
+    //     handleScrollTop()
+
+    // }, [page]);
 
 
     if (isLoading) {
@@ -327,16 +347,16 @@ const Explore = () => {
 
 
     return (
-        <div className="relative flex flex-col w-full h-max min-h-screen ">
+        <div className="relative flex flex-col w-full h-max min-h-screen overflow-y-auto" ref={containerRef} >
 
             <h2 className='absolute text-[clamp(8rem,14vw,16rem)] top-24 place-self-center  text-gray-400/10 font-extrabold '>Explore</h2>
 
             <div className="relative flex justify-center w-full min-h-56 p-4  items-end">
 
                 <div className="flex gap-4 text-3xl text-center items-center justify-center w-full  min-h-full pt-24 " style={{
-                    
 
-            
+
+
                 }}>
 
                     <h1 className="text-n-1/50 capitalize font-semibold text-[clamp(4rem,14vw,8rem)] italic">{config ? config.title : key}</h1>
@@ -375,6 +395,9 @@ const Explore = () => {
                                 </button>
                             )}
                     </div>
+
+
+                    {/* different filters according to the data is about celebs or titles */}
 
                     {!isPersonData ? (
                         <>
@@ -525,13 +548,7 @@ const Explore = () => {
                 <div className='w-full h-full  p-2 '>
                     {/* menu or navigation */}
                     <div className="flex justify-between items-center gap-4 mb-4">
-                        {/* <input
-                            type="search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder={isPersonData ? 'Search people...' : 'Search titles...'}
-                            className="w-full max-w-md rounded border border-dark-2/50 bg-dark-4 px-3 py-2 text-white outline-none placeholder:text-dark-2"
-                        /> */}
+
                         <div className="relative flex  w-full justify-end items-end">
                             <button
                                 type="button"
@@ -581,15 +598,21 @@ const Explore = () => {
                                                 aria-label={`View ${personName}`}
                                                 className="w-20 h-20 shrink-0 overflow-hidden rounded-full border border-dark-2/50 bg-dark-3"
                                             >
-                                                <img className="h-full w-full object-cover object-top" src={item?.image || item?.primaryImage || PersonAlt} alt={personName} />
+
+                                                <LazyComponent>
+                                                    <img className="h-full w-full object-cover object-top" src={item?.image || item?.primaryImage || PersonAlt} alt={personName} />
+                                                </LazyComponent>
                                             </NavLink>
                                             <div className="flex flex-col gap-2 w-full h-full py-2 text-dark-1">
-                                                <div className="flex gap-2 px-2">
-                                                    <span className="relative text-white font-semibold">{listIndex}.</span>
-                                                    <NavLink to={`/search/celeb/${item.id}`} className="text-white font-extrabold hover:text-yellow-400">
-                                                        {personName}
-                                                    </NavLink>
-                                                </div>
+
+                                                <LazyComponent>
+                                                    <div className="flex gap-2 px-2">
+                                                        <span className="relative text-white font-semibold">{listIndex}.</span>
+                                                        <NavLink to={`/search/celeb/${item.id}`} className="text-white font-extrabold hover:text-yellow-400">
+                                                            {personName}
+                                                        </NavLink>
+                                                    </div>
+                                                </LazyComponent>
                                                 <div className="flex flex-wrap gap-3 place-items-center px-2 text-sm">
                                                     {Number(item?.birthYear) > 0 && <p>Born {item.birthYear}</p>}
                                                     {personProfession && <p>{personProfession}</p>}
@@ -607,7 +630,7 @@ const Explore = () => {
                                 <article key={item.id} className="w-full h-max flex flex-col bg-dark-4 bg-opacity-40 backdrop-blur-3xl border-b-2 border-dark-2/50 py-2">
                                     <div className="flex gap-3 w-full h-max p-2 items-center">
                                         <div className="max-w-20 h-max rounded-xl rounded-tr-none overflow-hidden">
-                                            <img className="aspect-[2/3] object-cover" src={item?.image} alt={item?.title} />
+                                            <img className="aspect-[2/3] object-cover" src={item?.image || MovieAlt} alt={item?.title} />
                                         </div>
                                         <div className="flex flex-col gap-2 w-full h-full py-2 text-dark-1">
                                             <div className="flex gap-2 px-2">
