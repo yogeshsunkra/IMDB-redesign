@@ -12,10 +12,15 @@ dotenv.config();
 
 const app = express();
 
+const PORT = process.env.PORT || 5000;
+
 app.use(express.json());
 
 app.use(cors({
-  origin: 'http://localhost:5173', // allow your frontend origin
+  origin: [
+    'http://localhost:5173',
+    process.env.FRONTEND_URL
+  ], // allow your frontend origin
   credentials: true               // if you're using cookies or auth headers
 }));
 
@@ -25,7 +30,7 @@ app.get('/api/v1/home_page/:key', homePageController);
 
 app.get('/api/v1/title/:id', titleController);
 
-app.listen(5000, () => {
+app.listen(PORT, () => {
     connectDB();
     console.log("Server running on port 5000")
 });

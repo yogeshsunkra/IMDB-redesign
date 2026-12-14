@@ -17,22 +17,19 @@ const titleController = async (req, res) => {
              let clientResponse = await optimizeResponseImage(title);
 
 
-            console.log(clientResponse);
-
             return res.status(200).json(clientResponse._doc);
         }
 
-        console.log("Title not found. Fetching from API...");
 
         const requests = [
             {
                 name: "titleOverview",
-                url: `https://imdb236.p.rapidapi.com/api/imdb/${id}`,
+                url: `${process.env.TITLE_API_URL}/${id}`,
                 key: "overview",
             },
             {
                 name: "similarTitle",
-                url: `https://imdb236.p.rapidapi.com/api/imdb/${id}/similar`,
+                url: `${process.env.TITLE_API_URL}/${id}/similar`,
                 // Verify endpoint
                 key: "similarTitle",
             },
@@ -52,12 +49,12 @@ const titleController = async (req, res) => {
                     url: request.url,
                     headers: {
                         "x-rapidapi-key": process.env.API_KEY,
-                        'x-rapidapi-host': 'imdb236.p.rapidapi.com',
+                        'x-rapidapi-host': process.env.TITLE_API_HOST,
                         'Content-Type': 'application/json'
                     },
                 };
                 const response = await axios.request(options);
-                console.log(response.data, "Result");
+                
                 const result = response.data;
 
 
@@ -95,14 +92,11 @@ const titleController = async (req, res) => {
 
 
         let clientResponse = await optimizeResponseImage(title);
-        console.log(clientResponse);
-
         return res.status(200).json(clientResponse._doc);
 
 
     } catch (err) {
 
-        console.log("Controller Error")
         console.error("AXIOS ERROR:", err.response?.data || err.message);
 
         return res.status(500).json({

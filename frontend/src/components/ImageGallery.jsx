@@ -8,9 +8,7 @@ const ImageGallery = ({ images = [], title = 'Photos', loading = false }) => {
   const thumbnailSliderRef = useRef(null);
   const safeImages = Array.isArray(images) ? images.filter((item) => item?.image || item?.url) : [];
 
-  // useEffect(() => {
-  //   setSelectedIndex(0);
-  // }, [images]);
+
 
   useEffect(() => {
     const slider = thumbnailSliderRef.current;
@@ -48,7 +46,7 @@ const ImageGallery = ({ images = [], title = 'Photos', loading = false }) => {
   }
 
   const selectedImage = safeImages[selectedIndex];
-  const selectedUrl = selectedImage.image || selectedImage.url;
+  const selectedUrl = selectedImage.image.url || selectedImage.image;
 
   return (
     <div className="w-full flex flex-col gap-4">
@@ -83,15 +81,19 @@ const ImageGallery = ({ images = [], title = 'Photos', loading = false }) => {
             {safeImages.map((image, index) => {
               if (index === selectedIndex) return null;
 
-              const imageUrl = image.image || image.url;
+              const imageUrl =  image?.image?.url || image?.image;
+
+              
+
+              
 
               return (
                 <button
-                  key={image.id || imageUrl || index}
+                  key={image?.id || imageUrl || index}
                   type="button"
                   onClick={() => setSelectedIndex(index)}
                   className="aspect-square w-20 shrink-0 overflow-hidden rounded border-2 border-transparent bg-dark-5 opacity-70 transition-opacity hover:opacity-100"
-                  aria-label={`View ${title.toLowerCase()} photo ${index + 1}`}
+                  aria-label={`View ${title?.toLowerCase()} photo ${index + 1}`}
                   aria-pressed={false}
                 >
 

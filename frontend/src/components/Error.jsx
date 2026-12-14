@@ -1,6 +1,8 @@
 import React from 'react'
 
 const Error = ({ onRetry, className = "", message = "" }) => {
+
+  
   return (
     <div className={`w-full h-full flex flex-col items-center justify-center py-16 text-center bg-dark-5/20 ${className}`}>
       <h2 className="text-xl font-semibold">Something went wrong</h2>

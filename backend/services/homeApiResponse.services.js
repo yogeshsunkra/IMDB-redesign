@@ -8,8 +8,6 @@ export const homeApiResponseService = (data,key) => {
 
       if (data?.status === false) {
 
-        console.log(data.status,"DATA Status in homeapi response");
-        console.log(data,"DATA in homeapi response");
 
         throw new Error(
             data?.message ||
@@ -17,7 +15,7 @@ export const homeApiResponseService = (data,key) => {
         );
     }
 
-    console.log("fetching query further after status === false")
+  
 
   let query ;
 

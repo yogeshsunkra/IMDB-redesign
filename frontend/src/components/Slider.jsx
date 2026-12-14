@@ -111,7 +111,7 @@ const Slider = ({ items, loading, query, error, type, refetch }) => {
 
     if (error) {
         return (
-            <Error onRetry={refetch} />
+            <Error onRetry={refetch} message={error.message}/>
         )
     }
 
@@ -239,7 +239,7 @@ const Slider = ({ items, loading, query, error, type, refetch }) => {
 
                                                     <img
                                                         id={currentItem?.id}
-                                                        src={currentItem?.image || currentItem?.primaryImage || PersonAlt}
+                                                        src={currentItem?.image?.url || currentItem?.image ||currentItem?.primaryImage || PersonAlt}
                                                         alt={currentItem?.name}
                                                         loading='lazy'
                                                         className='aspect-[3/3] w-full object-cover object-top text-center '
@@ -290,7 +290,7 @@ const Slider = ({ items, loading, query, error, type, refetch }) => {
                                                     <img
                                                         id={currentItem?.id}
 
-                                                        src={currentItem?.image || currentItem?.primaryImage||MovieAlt}
+                                                        src={currentItem?.image?.url || currentItem?.image || currentItem?.primaryImage?.url||MovieAlt}
                                                         alt={currentItem?.primaryTitle}
                                                         loading='lazy'
                                                         className='aspect-[2/3] w-full object-cover'

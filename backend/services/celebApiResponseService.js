@@ -2,7 +2,7 @@ import { simplifiedPersonResponse } from "../utils/simplifiedResponse.js";
 
 export const celebApiResponseService = (data)=>{
 
-    console.log(data,"API Response Celeb");
+    
 
     if (data?.status === false) {
 

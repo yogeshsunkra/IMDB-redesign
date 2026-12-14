@@ -26,16 +26,10 @@ const FanFav = () => {
 
     useEffect(() => {
 
-        console.log(sections, "data in watch")
-        console.log(loading, "loading in watch")
+
 
 
         if (!loading && sections && !isRendered && !error) {
-
-            console.log("ERROR FAN FAV", error);
-
-            console.log("RENDERED");
-
 
             setFanFav(sections.data);
 

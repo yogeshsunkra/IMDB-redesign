@@ -21,7 +21,7 @@ const Celeb = () => {
 
   const params = useParams();
   const id = params.id
-  console.log(id);
+  
 
 
   const {
@@ -38,7 +38,7 @@ const Celeb = () => {
 
     if (celebData && !loading) {
 
-      console.log(celebData.data, "CELEB DATA");
+      
 
       setPersonData(celebData.data);
 
@@ -60,9 +60,7 @@ const Celeb = () => {
   useEffect(() => {
     if (!personData?.knownFor) return;
 
-    console.log("knownFor:", personData?.knownFor);
-    console.log("Is array:", Array.isArray(personData?.knownFor));
-    console.log("Type:", typeof personData?.knownFor);
+
 
     const groupedCredits = Object.values(
       personData?.knownFor.reduce((acc, credit) => {
@@ -115,7 +113,7 @@ const Celeb = () => {
         <>
 
           < div className='w-full min-h-screen justify-center  bg-no-repeat bg-clip-border bg-center  '
-            style={{ backgroundImage: `url(${personData?.image})` }}>
+            style={{ backgroundImage: `url(${personData?.image?.url || personData?.image})` }}>
 
             <div className='w-full min-h-screen  backdrop-blur-2xl bg-gradient-to-t from-dark-4 to-dark-4/70 drop-shadow-2xl '>
 
@@ -139,7 +137,7 @@ const Celeb = () => {
                   {/* video player */}
                   <div className='w-full h-full min-h-52  col-span-5 order-1 md:order-2 md:col-span-4 lg:col-span-3'>
                     <Skeleton loading={loading} className='w-full h-full min-h-52 rounded-lg bg-black'>
-                      <VideoPlayer videos={personData?.videos} poster={personData?.image} title={`${personData?.name} videos`} />
+                      <VideoPlayer videos={personData?.videos} poster={ personData?.image?.url || personData?.image} title={`${personData?.name} videos`} />
                     </Skeleton>
                   </div>
 
@@ -155,7 +153,7 @@ const Celeb = () => {
                   {/* profile photo */}
                   <Skeleton loading={loading} className={`w-full h-full rounded-r-2xl rounded-bl-2xl overflow-hidden col-span-2 order-3 aspect-[2/3]  
               md:order-1 md:col-span-1 bg-dark-2/20 `} >
-                    <img className='text-center object-cover object-center aspect-[2/3]' src={personData?.image || "src/assets/personAlt.svg)`"}
+                    <img className='text-center object-cover object-center aspect-[2/3]' src={ personData?.image?.url || personData?.image}
                       loading="lazy" style={{ backgroundImage: `url(src/assets/personAlt.svg)` }} />
                   </Skeleton>
 
@@ -248,7 +246,7 @@ const Celeb = () => {
 
                       credits?.map((credit, index) => {
 
-                        console.log(credit, "Credits");
+                        
 
                         return (
 
@@ -292,7 +290,7 @@ const Celeb = () => {
                                                 <LazyComponent>
 
 
-                                                  <img className='text-center object-cover object-center aspect-[2/3]' src={item?.image}
+                                                  <img className='text-center object-cover object-center aspect-[2/3]' src={item?.image?.url}
                                                     alt="No Image"
                                                     loading="lazy" />
 

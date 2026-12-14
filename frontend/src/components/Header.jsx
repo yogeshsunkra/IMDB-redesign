@@ -69,7 +69,7 @@ const Header = () => {
 
         AutoComplete(input).then((data) => { setSearchResults(data?.d) }).catch(err => console.log(err));
 
-        console.log(searchResults, "SEARCH Result");
+        
       }
 
     }, 500)
@@ -113,7 +113,7 @@ const Header = () => {
 
   const handleClose = () => {
 
-    console.log("handle close")
+    
 
     if (openSearchBar) {
       enablePageScroll();
@@ -146,18 +146,12 @@ const Header = () => {
     };
   }
 
-  // console.log(focusedIndex)
-
-  // if (searchResults !== undefined) {
-  //   console.log(searchResults, "result");
+ 
 
 
   // }
 
-  console.log("SearchQuery initial", searchQuery);
 
-
-  console.log("INPUT initial", input);
 
   return (
     <div className=" relative w-full bg-dark-5 ">
@@ -437,8 +431,7 @@ const Header = () => {
 
       {/************ Search Bar For Mobile View **************/}
       <OutsideClickHandler display="flex" onOutsideClick={() => {
-        console.log("Outside Click Handler")
-        console.log("Outside Click Handler")
+
         handleClose();
         setInput('');
 
@@ -482,7 +475,7 @@ const Header = () => {
                           hover:bg-dark-3 ${focusedIndex === index ? 'bg-n-1' : ''}`}
                         onClick={() => setSearchQuery(false)} 
                         onContextMenu={()=>{
-                          console.log("right click")
+                          
                         }}
 
                       >
@@ -530,13 +523,13 @@ const Header = () => {
 
                 <NavLink to={`/searchResults/${input}`} state={{ searchResults }}
                   onClick={() => {
-                    console.log("INPUT see all", input);
+                    
                     setSearchQuery(false);
                     handleClose();
 
                   }
                   } onContextMenu={()=>{
-                    console.log("right click");
+                    
                   }}
                   >{`See All Results for "${input}"`}</NavLink>
               </div>

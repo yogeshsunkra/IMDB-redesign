@@ -38,7 +38,7 @@ export const homePageSections = async (key) => {
 
 	try {
 
-		console.log(import.meta.env.VITE_HOMEPAGE_URL,'env')
+		
 		const response = await axios.get(`${import.meta.env.VITE_HOMEPAGE_URL}/${key}`);
 
 		const data = await response.data;

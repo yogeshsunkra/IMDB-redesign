@@ -1,9 +1,6 @@
 
 import { optimizeImage } from './imageCacheService.js'
-import pLimit from 'p-limit'
 
-//shared concurrency limit
-// const limit = pLimit(15);
 
 export const optimizeResponseImage = async (data) => {
 

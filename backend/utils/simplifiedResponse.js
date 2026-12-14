@@ -88,7 +88,6 @@ export const simplifiedHomePageResponse = (items) => {
 export const simplifiedTitleResponse = (data) => {
   if (!data) return null;
 
-  console.log("Simplified Title Response")
 
   return {
     id: data?.overview?.id,

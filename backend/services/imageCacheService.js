@@ -13,7 +13,7 @@ import { generateImageHash } from "../utils/generateImageHash.js";
 
 const downloadImage = async (imageUrl) => {
 
-    // console.log("downloadImage")
+
 
     try {
 
@@ -28,6 +28,7 @@ const downloadImage = async (imageUrl) => {
     }
     catch (error) {
 
+        console.error(error.message);
         return imageUrl;
 
     }
@@ -38,21 +39,38 @@ const downloadImage = async (imageUrl) => {
 
 
 const convertToWebP = async (imageBuffer) => {
-    // console.log("convertToWebP")
 
-    return await sharp(imageBuffer)
-        .rotate()
-        .webp({
-            quality: 80,
-            effort: 4.
-        })
-        .toBuffer();
+    if (!Buffer.isBuffer(imageBuffer) || !imageBuffer.length) {
+        return null;
+    }
 
-}
+    try {
+
+        const metadata = await sharp(imageBuffer).metadata();
+
+        if (!metadata.width || !metadata.height) {
+            return null;
+        }
+
+        return await sharp(imageBuffer)
+            .rotate()
+            .webp({
+                quality: 80,
+                effort: 4,
+            })
+            .toBuffer();
+
+    }
+    catch (error) {
+        console.error("Sharp Error:", error.message);
+        return null;
+    }
+};
+
 
 
 const uploadImage = async (imageBuffer, s3Key) => {
-    // console.log("uploadImage")
+    console.log("uploadImage")
     await s3.send(
         new PutObjectCommand({
             Bucket: process.env.AWS_BUCKET_NAME,
@@ -65,7 +83,7 @@ const uploadImage = async (imageBuffer, s3Key) => {
 }
 
 const checkImageExists = async (s3Key) => {
-    // console.log("checkImageExists")
+
     try {
         await s3.send(
             new HeadObjectCommand({
@@ -104,61 +122,70 @@ const getImageUrl = async (s3Key) => {
         expiresIn: 3600,
     });
 
-    // console.log("getImageUrl,", signedUrl)
+
     return signedUrl;
 };
 
-// const getImageUrl = (s3Key) => {
-//   if (!s3Key) {
-//     throw new Error("S3 Key is required to generate image URL");
-//   }
-
-//   const baseUrl = process.env.IMAGE_DELIVERY_BASE_URL;
-
-//   if (!baseUrl) {
-//     throw new Error("IMAGE_DELIVERY_BASE_URL is missing");
-//   }
-
-//   return `${baseUrl.replace(/\/$/, "")}/${s3Key}`;
-// };
 
 
 export const optimizeImage = async ({ url, hash }) => {
-    if (!url || !hash) {
+    if (!url) {
         return null;
     }
 
     if (url && !hash) {
 
+
+
         hash = generateImageHash(url);
     }
 
     const s3Key = `imdb/${hash}.webp`;
-    // console.log(s3Key)
 
-    // 1. Check whether the image already exists
-    const exists = await checkImageExists(s3Key);
 
-    // 2. Reuse the existing image
-    if (exists) {
-        return await getImageUrl(s3Key)
+    try {
+
+        // 1. Check whether the image already exists
+        
+        const exists = await checkImageExists(s3Key);
+
+
+        // 2. Reuse the existing image
+        if (exists) {
+            
+            return await getImageUrl(s3Key)
+        }
+
+        // 3. Download the original image
+        
+        const originalBuffer = await downloadImage(url);
+
+
+        // 4. Convert the image into WebP
+        if (!originalBuffer) {
+
+            return url
+
+        }
+
+
+        const webpBuffer = await convertToWebP(originalBuffer);
+
+        // 5. Upload the optimized image to S3
+        
+        await uploadImage(webpBuffer, s3Key);
+
+        // 6. Return the optimized image URL
+       
+        return getImageUrl(s3Key);
+
+    }
+    catch (error) {
+
+        console.error("Image Optimization Failed:", error.message);
+        return url;
+
     }
 
-    // 3. Download the original image
-    const originalBuffer = await downloadImage(url);
 
-
-    // 4. Convert the image into WebP
-    if(!originalBuffer){
-
-        return url
-
-    }
-    const webpBuffer = await convertToWebP(originalBuffer);
-
-    // 5. Upload the optimized image to S3
-    await uploadImage(webpBuffer, s3Key);
-
-    // 6. Return the optimized image URL
-    return getImageUrl(s3Key);
 };

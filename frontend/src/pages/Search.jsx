@@ -23,8 +23,7 @@ const Search = () => {
       setPeople(peopleData);
       setTitle(titleData);
 
-      console.log("PEOPLE", people);
-      console.log("TITLE", title);
+
 
   
 

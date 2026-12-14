@@ -2,7 +2,7 @@
 import Person from "../models/celeb.model.js";
 import axios from "axios";
 import { celebApiResponseService } from "../services/celebApiResponseService.js";
-import { optimizeResponseImage } from "../services/imageOptimizationService.js";
+
 
 const celebController = async (req, res) => {
     try {
@@ -15,40 +15,36 @@ const celebController = async (req, res) => {
         
 
         if (person) {
-            // console.log("Found in database");
-            let optimizedData = await optimizeResponseImage(person)
 
-            // console.log("OPtimized Data",optimizedData ,"**********")
-            return res.status(200).json(optimizedData._doc);
+            return res.status(200).json(person);
         }
 
-        console.log("Person not found. Fetching from API...");
 
         const requests = [
             {
                 name: "personOverview",
-                url: 'https://imdb-com.p.rapidapi.com/actor/get-overview',
+                url: `${process.env.CELEB_API_URL}/actor/get-overview`,
                 key: "overview",
             },
             {
                 name: "personKnownFor",
-                url: 'https://imdb-com.p.rapidapi.com/actor/get-know-for',
+                url: `${process.env.CELEB_API_URL}/actor/get-know-for`,
                 // Verify endpoint
                 key: "knownFor",
             },
             {
                 name: "awards",
-                url: 'https://imdb-com.p.rapidapi.com/actor/get-awards-summary',
+                url: `${process.env.CELEB_API_URL}/actor/get-awards-summary`,
                 key: "awards",
             },
             {
                 name: "personQuotes",
-                url: 'https://imdb-com.p.rapidapi.com/actor/get-quotes',
+                url: `${process.env.CELEB_API_URL}/actor/get-quotes`,
                 key: "quotes",
             },
             {
                 name: "personImages",
-                url: 'https://imdb-com.p.rapidapi.com/actor/get-images',
+                url: `${process.env.CELEB_API_URL}/actor/get-images`,
                 key: "images",
             },
         ];
@@ -57,8 +53,6 @@ const celebController = async (req, res) => {
         const responses = await Promise.allSettled(
             requests.map(async (request) => {
 
-                // console.log(request.url, "REQUEST URL");
-                // console.log(typeof request.url, "TYPE OF");
 
 
                 const options = {
@@ -69,12 +63,12 @@ const celebController = async (req, res) => {
                     },
                     headers: {
                         "x-rapidapi-key": process.env.API_KEY,
-                        'x-rapidapi-host': 'imdb-com.p.rapidapi.com',
+                        'x-rapidapi-host': process.env.CELEB_API_HOST,
                         'Content-Type': 'application/json'
                     },
                 };
                 const response = await axios.request(options);
-                // console.log(response.data,"response");
+                
                 const result = response.data;
 
 
@@ -111,7 +105,7 @@ const celebController = async (req, res) => {
         await person.save();
 
 
-        // let optimizedData = await optimizeResponseImage(person)
+        
         return res.status(200).json(person);
 
     } catch (err) {

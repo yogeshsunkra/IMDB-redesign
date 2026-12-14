@@ -21,7 +21,6 @@ const Watch = () => {
 
   const key = ""
 
-  // const { sections, loading } = useContext(DataContext);
   const {
     data: sections,
     isLoading: loading,
@@ -93,7 +92,7 @@ const Watch = () => {
 
           <div className='w-max h-full flex gap-4 items-center justify-center underline-offset-2 '>
             <span className='px-1 py-2 bg-n-1 rounded-full' >
-              {/* <img src='/menu/watch-menu.svg'/> */}
+              
             </span>
 
             <NavLink to={`/search/explore/week-top-ten`} className="">
@@ -307,7 +306,7 @@ const Watch = () => {
 
                 <div
                   key={item?.id || index}
-                  className='relative overflow-hidden rounded-xl bg-dark-4 bg-opacity-40 flex flex-col z-50'
+                  className='relative overflow-hidden rounded-xl bg-dark-4 bg-opacity-40 flex flex-col z-50 min-h-full'
                 >
 
                   {/* IMG */}

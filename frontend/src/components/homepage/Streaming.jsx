@@ -30,9 +30,7 @@ const Streaming = () => {
         }
     };
 
-    // if (error) {
-    //     return <Error onRetry={refetch} className='' />;
-    // }
+
 
     return (
         <div className='relative w-full h-full py-12'>

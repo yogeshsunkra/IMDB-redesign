@@ -39,7 +39,6 @@ const Footer = () => {
 
     // Example usage:
     const allItems = getAllItemsByPrefix('visited_');
-    console.log(allItems,"Footer");
     // Outputs an array of your objects: [{id: 101, name: "Alice"}, {id: 102, name: "Bob"}]
 
 
@@ -52,36 +51,7 @@ const Footer = () => {
         <div className="flex flex-col gap-6 w-full h-full justify-center items-center  py-8 bg-black ">
 
             {/* Previously viewed or searched  */}
-            {/* <div className="w-full lg:w-[80%]  h-full p-4">
 
-                <p className="h3  text-white"> Recently Viewed</p>
-
-                {
-                    // (
-
-                    //     <div></div>
-
-
-                    // ) : (
-
-                    // )
-
-                    <div className='w-full h-20 flex  items-center'>
-                        <p className="h4 text-dark-1">
-                            You have no recently viewed pages
-                        </p>
-                    </div>
-
-
-
-
-
-
-                }
-
-
-
-            </div> */}
 
             {/* Standard footer */}
             <div className='flex flex-col gap-8 w-full lg:w-[70%] xl:w-[50%] h-full'>
