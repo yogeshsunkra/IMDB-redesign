@@ -1,7 +1,8 @@
-import express from "express";
+
 import dotenv from "dotenv";
 import HomepageSection from "../models/home.model.js";
 import axios from "axios";
+import { homeApiResponseService } from "../services/homeApiResponse.services.js";
 
 dotenv.config();
 
@@ -16,101 +17,119 @@ const isCacheValid = (cache, days) => {
 
         const numericDays = Number(days);
 
-        if (numericDays > 0){
+        if (numericDays > 0) {
 
-        const now = Date.now();
-        const cacheDuration = 24 * 3600 * 1000 * days;
-        const lastUpdated = new Date(cache.updatedAt).getTime();
-        // console.log(lastUpdated,"LU");
-        // console.log(now,"N");
-        // console.log(cacheDuration,"CD");
-        const durationCheck = now - lastUpdated < cacheDuration
-        // console.log(durationCheck,"durationCheck");
+                const now = Date.now();
+                const cacheDuration = 24 * 3600 * 1000 * days;
+                const lastUpdated = new Date(cache.updatedAt).getTime();
 
-        return durationCheck;
+                const durationCheck = now - lastUpdated < cacheDuration
+
+                return durationCheck;
         }
 
         const todayDate = new Date().toDateString();
         const cacheDate = new Date(cache.updatedAt).toDateString();
         const dateCheck = todayDate === cacheDate;
-        console.log(todayDate," : ",cacheDate," : ",dateCheck,"dateCheck");
+        console.log(todayDate, " : ", cacheDate, " : ", dateCheck, "dateCheck");
 
 
-        return  dateCheck;
+        return dateCheck;
 
 
 }
 
 
+const sections = [
+        {
+                name: "week top 10",
+                url: `${process.env.HOME_API_URL}/getWeekTop10`,
+                days: "7",
+                category: "watch",
+                key: "week-top-ten"
+        },
+        {
+                name: "fan favourites",
+                url: `${process.env.HOME_API_URL}/getFanFavorites?country=IN`,
+                days: '35',
+                category: "watch",
+                key: "fan-fav"
+        },
+        {
+                name: "streaming",
+                url: `${process.env.HOME_API_URL}/getWhatsStreaming?country=IN`,
+                days: '30',
+                category: "streaming",
+                key: "streaming"
+        },
+        {
+                name: "born today",
+                url: `${process.env.HOME_API_URL}/getBornOn?month=${currentMonth}&day=${currentDay}`,
+                days: "1",
+                category: "celeb",
+                key: "born-today"
+        },
+        {
+                name: "upcoming movies",
+                url: `${process.env.HOME_API_URL}/getUpcomingMovies?region=IN`,
+                days: '30',
+                category: "explore",
+                key: "upcoming-movies"
+        },
+        {
+                name: "popular celebrities",
+                url: `${process.env.HOME_API_URL}/getPopularCelebrities`,
+                days: '30',
+                category: "explore",
+                key: "popular-celebrities"
+        }
+];
 
 
 const homePageController = async (req, res) => {
 
-        const sections = [
-                {
-                        name: "week top 10",
-                        url: 'https://imdb188.p.rapidapi.com/api/v1/getWeekTop10',
-                        days: "3",
-                        category: "watch"
-                },
-                {
-                        name: "fan favourites",
-                        url: 'https://imdb188.p.rapidapi.com/api/v1/getFanFavorites?country=IN',
-                        days: '5',
-                        category: "watch"
-                },
-                {
-                        name: "streaming",
-                        url: 'https://imdb188.p.rapidapi.com/api/v1/getWhatsStreaming?country=IN',
-                        days: '30',
-                        category: "streaming"
-                },
-                {
-                        name: "born today",
-                        url: `https://imdb188.p.rapidapi.com/api/v1/getBornOn?month=${currentMonth}&day=${currentDay}`,
-                        days: "0",
-                        category: "celeb"
-                },
-                {
-                        name: "upcoming movies",
-                        url: 'https://imdb188.p.rapidapi.com/api/v1/getUpcomingMovies?region=IN',
-                        days: '30',
-                        category: "explore"
-                }
-        ];
 
+        const { key } = req.params;
 
+        const request = sections.find(section => section.key === key);
 
-        const loadSection = async (name, url, days, category) => {
+        if (!request) {
+                return res.status(404).json({
+                        success: false,
+                        message: `No section found for "${key}"`,
+                });
+        }
+
+        const loadSection = async (name, url, days, category, key) => {
 
 
                 try {
 
-
                         const cache = await HomepageSection.findOne({ name });
 
 
-                        if (cache && isCacheValid(cache,days)) {
+                        if (cache && isCacheValid(cache, days)) {
 
-                                 console.log(`Cache HIT → ${name} ${days}`);
+                                console.log(`Cache HIT → ${name} ${days}`);
                                 return { name, data: cache.data, category }
                         }
                         else {
-                                 
+
                                 const options = {
                                         method: "GET",
                                         url: url,
                                         headers: {
                                                 'x-rapidapi-key': process.env.API_KEY,
-                                                'x-rapidapi-host': 'imdb188.p.rapidapi.com'
+                                                'x-rapidapi-host': process.env.HOME_API_HOST
                                         }
                                 }
 
                                 const response = await axios.request(options);
-                                const result = await response.data;
 
-                                console.log(`FETCHING FROM API → ${name}`);
-                                // console.log("data", result)
+
+                                const result = await homeApiResponseService(response?.data, key);
+
+                               
 
                                 await HomepageSection.findOneAndUpdate(
                                         { name }, //filter object
@@ -128,51 +147,33 @@ const homePageController = async (req, res) => {
 
                                         }//if not found .. creates new object
                                 );
-                                return ({ name, data: result, category });
+                                return ({ name, data:result, category });
                         }
 
-
                 } catch (error) {
-                        console.error(`Initial load failed for ${name}: ${error.message}`);
+
+                        console.error(
+                                `Initial load failed for ${name}: ${error.message}`
+                        );
+
                         console.error(`API ERROR for ${name}:`, {
                                 message: error.message,
                                 status: error.response?.status,
                                 data: error.response?.data,
                                 headers: error.response?.headers
                         });
-                        return { name, error: true };
-                }
 
+                        throw error;
+                }
 
         }
 
-        //initial parallel load 
 
-        const initialResult = await Promise.allSettled(
-                sections.map((section) => loadSection(section.name, section.url, section.days, section.category)
+        const result = await loadSection(request.name, request.url, request.days, request.category, request.key);
 
 
-                ));
-
-        // initialResult.map((r) => {
-        //         if (r.status === "fulfilled") {
-        //                 const { name, data, } = r.value;
-        //                 console.log(name," &",data)
-        //                 return { name, success: true, data };
-        //         } else {
-        //                 // rejected should be rare because loadSection catches errors, but handle defensively
-        //                 return {
-        //                         name: "unknown",
-        //                         success: false,
-        //                         error: true,
-        //                         reason: r.reason?.message || String(r.reason),
-        //                 };
-        //         }
-        // });
-
-        res.status(200).json(initialResult);
-        // return initialResult;
-
+        res.status(200).json(result);
+        
 
 }
 

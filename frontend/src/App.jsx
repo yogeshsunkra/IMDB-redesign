@@ -1,25 +1,27 @@
-import React from "react";
+import React, { lazy } from "react";
 import Header from "./components/Header";
 import Content from "./components/Content";
-import TopMovies from "./components/TopMovies";
-import { DataProvider } from "./context/DataContext";
-// import { mainPageItems } from "./api/apiCalling";
+const Footer = lazy(()=>import('./components/Footer'));
+import QueryProvider from "./provider/QueryProvider.jsx";
+const LazyComponent = lazy(()=>import("./components/LazyComponent.jsx"));
 
 
 const App = () => {
 
-
-
-
   return (
-    <DataProvider>
-      <div className="w-full ">
-        <Header />
-        <Content />
+    <QueryProvider>
+      <div className="w-full h-full">
 
+          <Header />
 
+          <Content />
+
+          <LazyComponent>
+            <Footer />
+          </LazyComponent>
+          
       </div>
-    </DataProvider>
+    </QueryProvider>
   )
 }
 

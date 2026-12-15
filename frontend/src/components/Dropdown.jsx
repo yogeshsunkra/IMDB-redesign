@@ -3,11 +3,6 @@ import { useState } from 'react';
 
 const Dropdown = ({ item }) => {
 
-    // const [active, setActive]  = useState(false);
-
-    // const links = item.subText;
-
-    console.log(item);
 
   return (
 

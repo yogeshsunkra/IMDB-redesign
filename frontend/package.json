@@ -10,12 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "axios": "^1.7.7",
+    "@tanstack/react-query": "^5.101.0",
+    "axios": "^1.16.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-icons": "^5.2.1",
     "react-outside-click-handler": "^1.3.0",
-    "react-router-dom": "^6.25.1",
+    "react-router-dom": "^6.30.4",
     "scroll-lock": "^2.1.5",
     "vite-plugin-svgr": "^4.2.0",
     "vite-tsconfig-paths": "^4.3.2"
@@ -32,6 +33,6 @@
     "eslint-plugin-react-refresh": "^0.4.7",
     "postcss": "^8.4.39",
     "tailwindcss": "^3.4.6",
-    "vite": "^5.3.4"
+    "vite": "^6.4.3"
   }
 }

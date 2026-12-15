@@ -1,56 +1,404 @@
-import React from 'react'
-import { useParams } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom';
+import LazyComponent from 'src/components/LazyComponent';
+import Slider from 'src/components/Slider';
+import { useTitleData } from 'src/hooks/useTitleData';
+import Error from 'src/components/Error';
+import Skeleton from 'src/components/Skeleton';
+
 
 const Title = () => {
 
-  const params = useParams();
-  console.log(params, 'PARAMETER');
-  console.log(params.id, 'PARAMETER ID');
 
+  const [activeIndex, setActiveIndex] = useState();
+  const [titleData, setTitleData] = useState();
+  
+
+  const params = useParams();
+  const id = params.id
+
+
+  const {
+    data: movieData,
+    isLoading: loading,
+    error: error,
+    refetch
+
+  } = useTitleData(id);
+
+
+
+
+  useEffect(() => {
+
+    if (movieData && !loading) {
+      setTitleData(movieData)
+
+
+      const visitedItems = {
+        name: `${titleData?.title}`,
+        image: `${titleData?.image}`,
+        id: `${titleData?.id}`,
+      }
+
+      localStorage.setItem(`visited_${visitedItems?.id}`, JSON.stringify((visitedItems)));
+
+    }
+
+  }, [loading, movieData])
+
+
+
+
+
+  if (error) {
+    return (
+      <Error onRetry={refetch} className='!min-h-screen' message={error.message} />
+    )
+  }
+
+  const loaderArray = Array.from({ length: 10 });
+  const query = loading ? loaderArray : titleData;
 
 
   return (
-    <div className='w-full '>
-      <div className='w-full justify-center  bg-no-repeat bg-clip-border bg-center  '
-        style={{ backgroundImage: `url(${'https://m.media-amazon.com/images/M/MV5BZTA0MzU0YzItZWRjZC00YzllLWFmYjMtZWYzZDgyYzRjYTg5XkEyXkFqcGc@._V1_.jpg'})` }}>
+    <div className='w-full h-max min-h-screen'>
 
-        <div className='w-full  backdrop-blur-2xl bg-gradient-to-t from-dark-4 to-dark-4/70 drop-shadow-2xl '>
+      {query &&
 
-          <div className='flex  p-8 xl:w-[90%] mx-auto flex-col'>
-            <h1 className='text-4xl'>Prabhas</h1>
+        <>
+
+          < div className='w-full min-h-screen justify-center  bg-no-repeat bg-clip-border bg-center  '
+            style={{ backgroundImage: `url(${titleData?.image})` }}>
+
+            <div className='w-full min-h-screen  backdrop-blur-2xl bg-gradient-to-t from-dark-4 to-dark-4/70 drop-shadow-2xl '>
+
+              <div className='w-full h-full flex  p-8 xl:w-[80%] mx-auto flex-col gap-4'>
 
 
-            <div className='grid grid-cols-5 gap-1 '>
-              <div className='w-full h-full min-h-56 rounded-lg bg-black col-span-5 order-1
-              md:order-2 md:col-span-4 lg:col-span-3' ></div>
-              <div className='w-full flex gap-4 my-2 col-span-5 order-2 md:order-3 lg:col-span-1 lg:flex-col '>
-                <div className='flex w-1/2 text-center items-center justify-center bg-dark-2/30  py-2 rounded-2xl lg:h-1/2 lg:w-full '>34 Videos</div>
-                <div className=' flex w-1/2 text-center items-center justify-center bg-dark-2/30 py-2 rounded-2xl lg:h-1/2 lg:w-full '> 99+ photos</div>
-              </div> 
-              <div className='w-full rounded-r-2xl rounded-bl-2xl overflow-hidden col-span-2 order-3 min-h-16  
-              md:order-1 md:col-span-1 xl:min-h-96 '>
-                <img src='https://m.media-amazon.com/images/M/MV5BZTA0MzU0YzItZWRjZC00YzllLWFmYjMtZWYzZDgyYzRjYTg5XkEyXkFqcGc@._V1_.jpg' />
-              </div>
-              <div className='h-40 overflow-hidden col-span-3 order-4 md:col-span-5 lg:col-span-3 mx-2'>
-                <p>Prabhas is an Indian actor who works in Telugu cinema. One of the highest-paid and highest-grossing actor in Indian cinema. Prabhas is hailed as the "First Pan-Indian Superstar". Prabhas was born in a Telugu family to late U. Suryanarayana Raju and Siva Kumari. His family hails from Mogalthur, Andhra Pradesh. He is the youngest of three children and is the nephew of Telugu actor Uppalapati Krishnam Raju. Prabhas did his schooling at Don Bosco Matriculation Higher Secondary School, Chennai, and at DNR High School, Bhimavaram. He then completed his intermediate education from Nalanda College, Hyderabad. He later went on to pursue Bachelor of Technology (BTech) from Sri Chaitanya College, Hyderabad.Prabhas made his acting debut with drama Eeswar, and later attained his breakthrough with the action romance Varsham. He went on to act in other commercially successful films such as Chatrapathi, Bujjigadu, Billa, Darling, Mr. Perfect, and Mirchi winning the Nandi Award for Best Actor for his performance in the lattermost. He went on to play a dual role in the epic action film Baahubali: The Beginning which received national and international acclaim, and became a record-breaking box office success. He reprised his role in the sequel, Baahubali 2: The Conclusion which rewrote several box office records and emerged as the highest-grossing Indian film at that point, establishing Prabhas as the first pan-Indian star. Commercial success has since varied, with action thrillers Saaho and Salaar: Part 1 - Ceasefire, both of which rank among the highest-grossing Indian films. He is the first Indian actor ever to have four 100+ crore opening films worldwide, a feat unheard of in Indian cinema.Prabhas is referred to in the media and by his fandom as the "Rebel Star" and "Darling", he has appeared in over 20 films, and earned numerous accolades. He has been featuring in Forbes India's Celebrity 100 list since 2015. He was added to the Forever Desirable list of Hyderabad Times in 2019. He was the most searched actor on Google for the year 2019. He is the only actor from south cinema to feature in the magazine Eastern Eye's 2019 listing of the 10 Sexiest Asian Men. He was also featured in the GQ in their listing of the most influential young Indians of 2017. Prabhas stood alone as the only Indian actor in the "Top 10 Most Used Hashtags on Twitter" list in 2023.
-                  Born
-                  October 23, 1979</p>
-              </div>
-              <div className='col-span-5 order-5 lg:col-span-2 my-4'>
-                <div className='w-full mx-8 rounded-3xl bg-n-1 py-4 px-2 text-dark-3'>
-                  + Add to List
+                {/* Basic Title Details */}
+
+                <Skeleton loading={loading} className={`w-max flex flex-col gap-1 `} skeletonClass="w-[15rem] h-8 bg-dark-4/40  animate-pulse">
+                  <span className="flex gap-2 items-end leading-none ">
+                    <h1 className='text-3xl'>{titleData?.title}</h1>
+
+                  </span>
+
+                  <span className="flex gap-2 items-end leading-none ">
+                    <h3 className='text-2xl text-dark-2'>{titleData?.originalTitle}</h3>
+
+                  </span>
+
+                  <span className='flex gap-2 leading-none items-center'>
+                    <p className='p1 text-dark-2 '>{titleData?.year}</p>
+                    <p className='p1 text-dark-2 '>{titleData?.contentRating}</p>
+                    <p className='p1 text-dark-2 '>
+                      {`${Math.floor((titleData?.runtime || 0) / 60)}h ${((titleData?.runtime || 0) % 60)}m`}
+                    </p>
+                  </span>
+
+                </Skeleton>
+
+
+
+                <div className='w-full h-full grid grid-cols-5 gap-4 '>
+
+                  {/* black screen or video player */}
+                  <Skeleton loading={loading} className='w-full h-full min-h-52 rounded-lg bg-black col-span-5 order-1
+              md:order-2 md:col-span-4 lg:col-span-3'  ></Skeleton>
+
+                  {/* Videos and images btns */}
+                  <div className='w-full flex gap-4  col-span-5 order-2 md:order-3 lg:col-span-1 lg:flex-col min-h-8'>
+
+                    <Skeleton loading={loading} className='flex w-1/2 text-center items-center justify-center bg-dark-2/30  py-2 rounded-2xl lg:h-1/2 lg:w-full '> <p>
+                      videos</p></Skeleton>
+
+                    <Skeleton loading={loading} className=' flex w-1/2 text-center items-center justify-center bg-dark-2/30 py-2 rounded-2xl  lg:h-1/2 lg:w-full '> <p> photos</p></Skeleton>
+                  </div>
+
+                  {/* profile photo */}
+                  <Skeleton loading={loading} className={`w-full h-full rounded-r-2xl rounded-bl-2xl overflow-hidden col-span-2 order-3 aspect-[2/3]  
+              md:order-1 md:col-span-1 bg-dark-2/20 `} >
+                    <img className='text-center object-cover object-center aspect-[2/3]' src={titleData?.image}
+                      alt="No Image"
+                      loading="lazy" />
+                  </Skeleton>
+
+                  {/* synopsis */}
+                  <Skeleton loading={loading} className='w-full h-full flex flex-col gap-2   col-span-3 order-4 md:col-span-5 lg:col-span-3  overflow-hidden ' >
+
+                    <div className="w-full h-max flex gap-4 overflow-x-scroll " style={{
+                      scrollbarWidth: "none"
+                    }}>
+                      {titleData?.interests?.map((text, index) => {
+                        return (
+
+                          <div key={index} className="w-max h-max rounded-2xl py-2 px-4 text-nowrap bg-dark-1/10 cursor-pointer backdrop-blur-3xl">{text}</div>
+
+                        )
+                      })}
+                    </div>
+
+                    <p className='line-clamp-5 text-clip'>
+                      {titleData?.description}
+                    </p>
+
+                  </Skeleton>
+
+                  {/*  */}
+                  <Skeleton loading={loading} className='flex flex-col  gap-4 justify-center items-center w-full col-span-5 order-5 lg:col-span-2 min-h-8  rounded-3xl'>
+
+                    <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2'>
+                      <span className='h-full'>Director</span>
+
+                      {titleData?.directors?.map((item, index) => {
+                        return (
+
+                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
+
+                        )
+                      })}
+
+
+                    </div>
+
+                    <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2 flex-wrap'>
+                      <span className=''>Writers</span>
+
+                      {titleData?.writers?.map((item, index) => {
+                        return (
+
+                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700 text-nowrap">{item?.name}</a>
+
+                        )
+                      })}
+
+
+                    </div>
+
+                    <div className='w-full flex gap-4 p-2 border-b-2 border-dark-2 items-center'>
+                      <span>Cast</span>
+
+                      {titleData?.cast?.slice(0, 3).map((item, index) => {
+                        return (
+
+                          <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
+
+                        )
+                      })}
+
+
+                    </div>
+
+
+
+
+                    <div className='flex w-full rounded-2xl  bg-n-1 py-3 px-4 text-dark-3'>
+                      + Add to List
+                    </div>
+                  </Skeleton>
+
                 </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/*Details  */}
+
+          <div>
+
+            {/* sub nav */}
+            <div className='w-full flex justify-center bg-dark-3 py-8'>
+              <div className='w-full flex flex-col gap-16  xl:w-[80%] p-8'>
+
+                {/* Cast */}
+                <div className='mb-32'>
+                  <div>
+                    <span className='relative inline-block px-4  text-2xl text-n-1'>
+                      <span className=' absolute left-0 w-1 h-full bg-n-1 rounded-xl '></span>
+                      Cast / Crew</span>
+                  </div>
+
+                  {/* <Slider /> */}
+                  <LazyComponent>
+
+                    <Slider items={titleData?.cast} loading={loading} query={(item) => item} error={error} />
+                  </LazyComponent>
+
+                </div>
+
+
+
+                {/* Videos */}
+
+
+                {/* Personal details */}
+
+                <div className='flex flex-col gap-8 '>
+
+                  <div >
+                    <span className='relative inline-block px-4  text-2xl text-n-1'>
+                      <span className=' absolute left-0 w-1 h-full bg-n-1 rounded-xl '></span>
+                      Details</span>
+                  </div>
+
+                  <div className='relative'>
+
+                    {/* List */}
+
+
+
+                    {/* Director */}
+                    <div className='flex justify-between py-4 border-b-2
+                    border-lt-2/60'>
+                      <div className='flex gap-2'>
+
+                        <div className="flex gap-8 items-center">
+                          <h1 className='h4'>Director</h1>
+                          <span className='p1 text-dark-2 font-bold'> {titleData?.directors?.map((item, index) => {
+                            return (
+
+                              <a key={index} href={`/search/celeb/${item?.id}`} className=" text-blue-700">{item?.name}</a>
+
+                            )
+                          })}</span>
+                        </div>
+                      </div>
+
+
+                    </div>
+
+                    {/* Budget */}
+                    <div className='flex justify-between py-4 border-b-2
+                    border-lt-2/60'>
+                      <div className='flex gap-2'>
+
+
+                        <div className="flex gap-8 items-center">
+                          <h1 className='h4'>Budget</h1>
+
+                          <span className='p1 text-dark-2 font-bold mx-2'>{`${titleData ? (titleData?.budget?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })) : "no data"}`}
+                          </span>
+
+                        </div>
+                      </div>
+
+
+                    </div>
+
+
+                    {/* Gross Collection */}
+                    <div className='flex justify-between py-4 border-b-2
+                    border-lt-2/60'>
+                      <div className='flex gap-2'>
+
+
+                        <div className="flex gap-8 items-center">
+                          <h1 className='h4'>Worldwide Gross</h1>
+
+
+                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.grossWorldwide?.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</span>
+
+
+                        </div>
+                      </div>
+
+
+                    </div>
+
+                    {/* Release Date */}
+                    <div className='flex justify-between py-4 border-b-2
+                    border-lt-2/60'>
+                      <div className='flex gap-2'>
+
+
+                        <div className="flex gap-8 items-center">
+                          <h1 className='h4'>Release Date</h1>
+
+
+                          <span className='p1 text-dark-2 font-bold mx-2'>{titleData?.releaseDate}</span>
+
+
+                        </div>
+                      </div>
+
+
+                    </div>
+
+                    {/* Production*/}
+                    <div className='flex justify-between py-4 border-b-2
+                    border-lt-2/60'>
+                      <div className='flex gap-2'>
+
+
+                        <div className="flex gap-8 items-center">
+                          <h1 className='h4'>Production</h1>
+
+
+                          <span className='p1 text-dark-2 font-bold mx-2'> {titleData?.productionCompanies?.map((item, index) => {
+                            return (
+
+                              <p key={index} className=" text-dark-2">{item?.name}</p>
+
+                            )
+                          })}</span>
+
+
+                        </div>
+                      </div>
+
+
+                    </div>
+
+
+
+
+
+
+                  </div>
+
+
+                  <div className='mb-32 flex flex-col gap-8'>
+                    <div>
+                      <span className='relative inline-block px-4  text-2xl text-n-1'>
+                        <span className=' absolute left-0 w-1 h-full bg-n-1 rounded-xl '></span>
+                        More Like This
+                      </span>
+                    </div>
+
+                    {/* <Slider /> */}
+                    <LazyComponent>
+
+                      <Slider items={titleData?.similarTitles} loading={loading} query={(item) => item} error={error} />
+                    </LazyComponent>
+
+                  </div>
+
+
+                </div>
+
+
+
+
+
+
+
+
               </div>
             </div>
           </div>
 
-        </div>
-      </div>
+        </>
+
+
+      }
 
 
 
 
-    </div>
+
+    </div >
   )
 }
 

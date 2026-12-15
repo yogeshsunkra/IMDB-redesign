@@ -1,61 +1,110 @@
-import express from "express";
-import mongoose from "mongoose";
+import Title from "../models/title.model.js";
 import axios from "axios";
-import dotenv from 'dotenv';
-import Title from "../models/title.model.js"
-
-dotenv.config()
+import { titleApiResponseService } from '../services/titleApiResponseService.js';
+import {optimizeResponseImage} from '../services/imageOptimizationService.js'
 
 
 const titleController = async (req, res) => {
-
-    const id = req.params.id;
-    const cacheDuration = 24 * 3600 * 1000 * 10;
-    const now = Date.now()
-
     try {
-        const options = {
-            method: 'GET',
-            url: 'https://imdb146.p.rapidapi.com/v1/title/',
-            params: { id: id },
-            headers: {
-                'x-rapidapi-key': process.env.API_KEY,
-                'x-rapidapi-host': 'imdb146.p.rapidapi.com'
-            }
-        };
+        const { id } = req.params;
 
-        let title = await Title.findOne({ id: id });
-
-
+        // Check cache
+        let title = await Title.findOne({ id });
 
         if (title) {
-            const valid = now - new Date(title.createdAt).getTime() < cacheDuration;
-            if (valid) {
-                console.log("data", title)
-                return res.json(title);
-            }
+            
+
+             let clientResponse = await optimizeResponseImage(title);
 
 
+            return res.status(200).json(clientResponse._doc);
         }
 
-        const response = await axios.request(options);
+
+        const requests = [
+            {
+                name: "titleOverview",
+                url: `${process.env.TITLE_API_URL}/${id}`,
+                key: "overview",
+            },
+            {
+                name: "similarTitle",
+                url: `${process.env.TITLE_API_URL}/${id}/similar`,
+                // Verify endpoint
+                key: "similarTitle",
+            },
+
+        ];
+
+        // Fetch all APIs in parallel
+        const responses = await Promise.allSettled(
+            requests.map(async (request) => {
+
+                console.log(request.url, "REQUEST URL");
+                console.log(typeof request.url, "TYPE OF");
+
+
+                const options = {
+                    method: 'GET',
+                    url: request.url,
+                    headers: {
+                        "x-rapidapi-key": process.env.API_KEY,
+                        'x-rapidapi-host': process.env.TITLE_API_HOST,
+                        'Content-Type': 'application/json'
+                    },
+                };
+                const response = await axios.request(options);
+                
+                const result = response.data;
+
+
+
+                return {
+                    key: request.key,
+                    data: result,
+                };
+            })
+        );
+
+        // Store all responses in one object
+        const titleData = {};
+
+        responses.forEach((result) => {
+            if (result.status === "fulfilled") {
+                titleData[result.value.key] = result.value.data;
+            } else {
+                console.error("Request Failed:", result.reason?.response?.data || result.reason);
+
+                // Optional: keep failed requests as null
+                titleData[reason] = result.reason;
+                
+            }
+        });
+
 
         title = new Title({
-            id: id,
-            data: response.data,
-        })
+            id,
+            data: titleApiResponseService(titleData),
+
+        });
 
         await title.save();
-        res.status(200).json(title);
 
 
+        let clientResponse = await optimizeResponseImage(title);
+        return res.status(200).json(clientResponse._doc);
 
 
+    } catch (err) {
+
+        console.error("AXIOS ERROR:", err.response?.data || err.message);
+
+        return res.status(500).json({
+            success: false,
+            error: err.response?.data || err.message,
+            status: err.status
+        });
     }
-    catch (err) {
-        console.error("AXIOS ERROR RESPONSE:", err.response?.data || err.message);
-        res.status(500).json({ error: err.response?.data || err.message });
-    }
-}
+};
 
 export default titleController;

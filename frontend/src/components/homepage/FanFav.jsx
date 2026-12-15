@@ -1,0 +1,91 @@
+
+import React from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { NavLink } from 'react-router-dom';
+import Slider from '../Slider';
+import { useHomePageSections } from 'src/hooks/useHomePageSections';
+import Error from '../Error';
+
+const FanFav = () => {
+
+    const [fanFav, setFanFav] = useState([]);
+    const [isRendered, setIsRendered] = useState(false);
+
+    const ref = useRef();
+
+    
+
+    const {
+        data: sections,
+        isLoading: loading,
+        error,
+        refetch
+    } = useHomePageSections("fan-fav");
+
+
+
+    useEffect(() => {
+
+
+
+
+        if (!loading && sections && !isRendered && !error) {
+
+            setFanFav(sections.data);
+
+
+            requestAnimationFrame(() => {
+                setIsRendered(true);
+            });
+
+
+        }
+
+    }, [sections, loading, isRendered])
+
+    if (error) {
+        return (
+            <Error onRetry={refetch}  />
+        )
+    }
+
+
+    return (
+        <div ref={ref} className='relative w-full overflow-hidden  '>
+
+
+
+            {/* ************ Fan Favourites ************* */}
+
+
+            <div className='w-full h-full flex flex-col' >
+
+                <NavLink to="/search/explore/fan-fav">
+
+                    <div className=' flex flex-col px-4 py-2 gap-4  items-center'>
+
+
+
+                        <div className='w-full flex gap-4  justify-start'>
+                            <span className='px-1 py-2 bg-n-1 rounded-full' />
+                            <h1 className='h3 text-dark-1 hover:text-n-1'>Fan Favourites</h1>
+
+                        </div>
+
+
+                    </div>
+                </NavLink>
+
+                <Slider items={fanFav} loading={loading} query={(item) => item} error={error} refetch={refetch} />
+
+            </div >
+
+
+        </div >
+
+    )
+}
+
+
+export default FanFav
+
