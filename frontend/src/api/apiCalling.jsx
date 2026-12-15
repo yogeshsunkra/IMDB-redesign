@@ -1,14 +1,10 @@
 
 import axios from "axios";
 
-
-
 export const AutoComplete = async (input) => {
 
 
-
 	//Api Call 
-
 
 	const options = {
 		method: 'GET',

@@ -35,11 +35,9 @@ const Header = () => {
   const [dropdown, setDropdown] = useState(null);
   const [activeIndex, setActiveIndex] = useState('');
   const [focusedIndex, setFocusedIndex] = useState(-1);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searchQuery, setSearchQuery] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false)
 
   const location = useLocation();
@@ -53,7 +51,7 @@ const Header = () => {
 
   useEffect(() => {
 
-    if (input.trim() === "") {
+    if (input?.trim() === "") {
       setSearchQuery(false);
       enablePageScroll();
     }
@@ -65,7 +63,7 @@ const Header = () => {
     const timer = setTimeout(() => {
 
 
-      if (input.trim() !== "") {
+      if (input?.trim() !== "") {
 
         AutoComplete(input).then((data) => { setSearchResults(data?.d) }).catch(err => console.log(err));
 
@@ -223,9 +221,10 @@ const Header = () => {
           <div className=" w-full h-max ">
 
             <OutsideClickHandler display="flex" onOutsideClick={() => {
-              setInput("");
+              
               setSearchQuery(false);
               enablePageScroll();
+              
 
             }}>
               <div className="min-w-full hidden relative md:flex " >
@@ -311,7 +310,7 @@ const Header = () => {
 
                     {/* Search All Button for all the search results */}
 
-                    <NavLink className="bg-dark-3/80 text-n-2 w-full h-max flex   p-2" to={`/searchResults/${input}`} state={{ searchResults }}
+                    <NavLink className="bg-dark-3/80 text-n-2 w-full h-max flex   p-2 z-[200]" to={`/searchResults/${input}`} state={{ searchResults }}
                       onClick={() => setSearchQuery(false)}>
 
                       <p>{`See All Results for "${input}"`}</p>
@@ -519,7 +518,7 @@ const Header = () => {
 
               {/* Search All Button for all the search results */}
 
-              <div className="relative bg-dark-3/80 text-n-2 w-full h-max flex   p-2 " >
+              <div className="relative bg-dark-3/80 text-n-2 w-full h-max flex   p-2 z-[200]" >
 
                 <NavLink to={`/searchResults/${input}`} state={{ searchResults }}
                   onClick={() => {
