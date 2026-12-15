@@ -14,10 +14,10 @@ const titleController = async (req, res) => {
         if (title) {
             
 
-             let clientResponse = await optimizeResponseImage(title);
+            //  let clientResponse = await optimizeResponseImage(title);
 
 
-            return res.status(200).json(clientResponse._doc);
+            return res.status(200).json(title);
         }
 
 
@@ -73,10 +73,10 @@ const titleController = async (req, res) => {
             if (result.status === "fulfilled") {
                 titleData[result.value.key] = result.value.data;
             } else {
-                console.error("Request Failed:", result.reason?.response?.data || result.reason);
+                console.error("Request Failed:", result.reason?.response?.data || result.message);
 
                 // Optional: keep failed requests as null
-                titleData[reason] = result.reason;
+                titleData[reason] = result.message;
                 
             }
         });
@@ -91,8 +91,8 @@ const titleController = async (req, res) => {
         await title.save();
 
 
-        let clientResponse = await optimizeResponseImage(title);
-        return res.status(200).json(clientResponse._doc);
+        // let clientResponse = await optimizeResponseImage(title);
+        return res.status(200).json(title);
 
 
     } catch (err) {
