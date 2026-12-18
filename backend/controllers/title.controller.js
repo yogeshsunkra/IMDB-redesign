@@ -37,11 +37,10 @@ const titleController = async (req, res) => {
         ];
 
         // Fetch all APIs in parallel
-        const responses = await Promise.allSettled(
+        const responses = await Promise.all(
             requests.map(async (request) => {
 
-                console.log(request.url, "REQUEST URL");
-                console.log(typeof request.url, "TYPE OF");
+
 
 
                 const options = {
@@ -55,7 +54,7 @@ const titleController = async (req, res) => {
                 };
                 const response = await axios.request(options);
                 
-                const result = response.data;
+                const result = response?.data;
 
 
 

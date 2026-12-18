@@ -37,7 +37,7 @@ const Title = () => {
 
       const visitedItems = {
         name: `${titleData?.title}`,
-        image: `${titleData?.image}`,
+        image: `${titleData?.image?.url || titleData?.image}`,
         id: `${titleData?.id}`,
       }
 
@@ -69,7 +69,7 @@ const Title = () => {
         <>
 
           < div className='w-full min-h-screen justify-center  bg-no-repeat bg-clip-border bg-center  '
-            style={{ backgroundImage: `url(${titleData?.image})` }}>
+            style={{ backgroundImage: `url(${titleData?.image?.url || titleData?.image})` }}>
 
             <div className='w-full min-h-screen  backdrop-blur-2xl bg-gradient-to-t from-dark-4 to-dark-4/70 drop-shadow-2xl '>
 
@@ -119,7 +119,7 @@ const Title = () => {
                   {/* profile photo */}
                   <Skeleton loading={loading} className={`w-full h-full rounded-r-2xl rounded-bl-2xl overflow-hidden col-span-2 order-3 aspect-[2/3]  
               md:order-1 md:col-span-1 bg-dark-2/20 `} >
-                    <img className='text-center object-cover object-center aspect-[2/3]' src={titleData?.image}
+                    <img className='text-center object-cover object-center aspect-[2/3]' src={titleData?.image?.url || titleData?.image}
                       alt="No Image"
                       loading="lazy" />
                   </Skeleton>

@@ -5,6 +5,7 @@ import { connectDB } from "./config/db.js";
 import homePageController from './controllers/homePage.controller.js';
 import titleController from "./controllers/title.controller.js";
 import celebController from "./controllers/celeb.controller.js";
+import AutoComplete from "./controllers/autoComplete.controller.js";
 
 
 
@@ -29,6 +30,8 @@ app.get('/api/v1/person/:id',celebController);
 app.get('/api/v1/home_page/:key', homePageController);
 
 app.get('/api/v1/title/:id', titleController);
+
+app.get('/api/v1/auto_complete/:input', AutoComplete);
 
 app.listen(PORT, () => {
     connectDB();

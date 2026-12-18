@@ -4,6 +4,7 @@ import { useParams, useLocation } from 'react-router-dom'
 import { NavLink } from 'react-router-dom';
 import { IoPersonSharp } from 'react-icons/io5';
 import { IoMdFilm } from 'react-icons/io';
+import { enablePageScroll } from 'scroll-lock';
 
 const Search = () => {
 
@@ -16,6 +17,14 @@ const Search = () => {
   const data = location.state?.searchResults;
 
   useEffect(()=>{
+
+    enablePageScroll();
+
+  },[])
+
+  useEffect(()=>{
+
+    
 
       const peopleData = data?.filter((item) => !item.q);
       const titleData = data?.filter((item) => item.q);
@@ -33,7 +42,7 @@ const Search = () => {
 
   return (
     <div className=' h-full w-full  min-h-screen scroll-smooth'>
-      <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-12 py-6'>
+      <div className=' bg-dark-4 bg-opacity-40 backdrop-blur-3xl  w-full my-12 py-6 px-4'>
         <p className='h2'>Search <span className='text-n-1'>{`" ${query} "`}</span> </p>
       </div>
 
@@ -45,7 +54,7 @@ const Search = () => {
         </div>
 
           {
-            people?.length>0 && (
+            people?.length > 0 ? (
               people?.map((item,index) => (
 
                 <NavLink to={`/search/celeb/${item?.id}`} key = {index} className=' w-full flex items-center border-b-2 border-b-white/10 py-4 '>
@@ -70,7 +79,11 @@ const Search = () => {
               
 
               ))
-            )
+            ):(
+              <div className='p-1 min-w-full h-full flex items-center justify-center bg-dark-4/30 my-4 text-n-1/30'>
+                No Data Avaliable 
+              </div>
+            )  
           }
 
 
@@ -112,8 +125,8 @@ const Search = () => {
 
               ))
             ):(
-              <div>
-                No
+              <div className='p-1 min-w-full h-full flex items-center justify-center bg-dark-4/30 my-4 text-n-1/30'>
+                No Data Avaliable 
               </div>
             )          }
 

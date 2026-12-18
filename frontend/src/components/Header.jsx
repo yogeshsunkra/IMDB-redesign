@@ -23,8 +23,9 @@ const LazyIcon = ({ icon: Icon, className }) => (
 );
 import { menuItems } from "../constants/data.jsx";
 
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import OutsideClickHandler from "react-outside-click-handler";
+import { useAutoCompleteData } from "src/hooks/useAutoCompleteData.jsx";
 
 
 
@@ -42,6 +43,10 @@ const Header = () => {
 
   const location = useLocation();
 
+  const navigate = useNavigate();
+
+
+
   useEffect(() => {
     enablePageScroll();
     setSearchQuery(false);
@@ -56,18 +61,26 @@ const Header = () => {
       enablePageScroll();
     }
     else {
-      disablePageScroll();
+      
       setSearchQuery(true);
     }
+
+
 
     const timer = setTimeout(() => {
 
 
       if (input?.trim() !== "") {
 
-        AutoComplete(input).then((data) => { setSearchResults(data?.d) }).catch(err => console.log(err));
+          const {
+            data: data,
+            isLoading: loading,
+            error : error
+          } = useAutoCompleteData(input);
 
-        
+
+          console.log(data,"HEADER AUTO COMPLETE")
+
       }
 
     }, 500)
@@ -78,6 +91,16 @@ const Header = () => {
 
 
   }, [input])
+
+
+  useEffect(() => {
+    console.log("INPUT CHANGED:", input);
+  }, [input]);
+
+
+  useEffect(() => {
+    console.log("PATH CHANGED:", location.pathname);
+  }, [location.pathname]);
 
   const toggleNavbar = () => {
     if (openNavigation) {
@@ -90,11 +113,10 @@ const Header = () => {
   };
   const toggleSearchBar = () => {
     if (openSearchBar) {
-      enablePageScroll();
+      enablePageScroll()
       setOpenSearchBar(false);
     } else {
       setOpenSearchBar(true);
-      disablePageScroll();
     }
   };
 
@@ -108,18 +130,22 @@ const Header = () => {
   };
 
 
+  const handleSeeAll = () => {
+
+    enablePageScroll();
+    setSearchQuery(false);
+
+
+  };
 
   const handleClose = () => {
 
-    
 
-    if (openSearchBar) {
-      enablePageScroll();
+    enablePageScroll();
+    setSearchQuery(false);
+    setOpenSearchBar(false);
 
-      setOpenSearchBar(false);
-      // setInput('');
-    }
-    else return;
+
   }
 
   const openAuthModal = () => setModalOpen(true);
@@ -144,7 +170,7 @@ const Header = () => {
     };
   }
 
- 
+
 
 
   // }
@@ -221,10 +247,10 @@ const Header = () => {
           <div className=" w-full h-max ">
 
             <OutsideClickHandler display="flex" onOutsideClick={() => {
-              
-              setSearchQuery(false);
+
+
               enablePageScroll();
-              
+              setSearchQuery(false);
 
             }}>
               <div className="min-w-full hidden relative md:flex " >
@@ -267,7 +293,10 @@ const Header = () => {
 
                             <NavLink key={index} to={(item.id.startsWith("t") ? `search/title/${item.id}` : `search/celeb/${item.id}`)} className={`flex flex-row py-4 border-b-2  border-b-gray-500  px-2
                           hover:bg-dark-3 ${focusedIndex === index ? 'bg-n-1' : ''}`}
-                              onClick={() => setSearchQuery(false)}
+                              onClick={() => {
+
+                                enablePageScroll();
+                              setSearchQuery(false) }}
 
                             >
                               <div className="mr-4  bg-dark-4 rounded-md overflow-hidden flex items-center justify-center aspect-[2/3]" >
@@ -310,11 +339,17 @@ const Header = () => {
 
                     {/* Search All Button for all the search results */}
 
-                    <NavLink className="bg-dark-3/80 text-n-2 w-full h-max flex   p-2 z-[200]" to={`/searchResults/${input}`} state={{ searchResults }}
-                      onClick={() => setSearchQuery(false)}>
+                    <div className="relative bg-dark-3/80 text-n-2 w-full h-max flex   p-2 z-[200]" >
 
-                      <p>{`See All Results for "${input}"`}</p>
-                    </NavLink>
+                      <NavLink to={`/searchResults/${input}`} state={{ searchResults }}
+                        onClick={() => {
+
+                          handleSeeAll();
+
+                        }
+                        }
+                      >{`See All Results for "${input}"`}</NavLink>
+                    </div>
 
 
                   </div>
@@ -367,13 +402,13 @@ const Header = () => {
         </div>
 
 
-      </div>
+      </div >
 
 
 
       {/****** Mobile only Navigation Menu *******/}
 
-      <div className={`absolute ${openNavigation ? "block" : "hidden"
+      < div className={`absolute ${openNavigation ? "block" : "hidden"
         } 2xl:hidden top-0 left-0 right-[30%] md:right-[60%] xl:right-[65%]  bg-dark-3 h-screen z-50 drop-shadow-2xl overflow-scroll`}
         style={{
           scrollbarWidth: "none"
@@ -381,13 +416,13 @@ const Header = () => {
       >
 
         {/* ***** Close Button ****** */}
-        <div className="absolute top-6 right-0 ">
+        < div className="absolute top-6 right-0 " >
           <Suspense>
             <Button px="px-[1rem] w-full" textClass="h2" onClick={handleClick}>
               <LazyIcon icon={CloseIcon} />
             </Button>
           </Suspense>
-        </div>
+        </div >
 
 
 
@@ -425,11 +460,11 @@ const Header = () => {
           ))}
         </div>
 
-      </div>
+      </div >
 
 
       {/************ Search Bar For Mobile View **************/}
-      <OutsideClickHandler display="flex" onOutsideClick={() => {
+      < OutsideClickHandler display="flex" onOutsideClick={() => {
 
         handleClose();
         setInput('');
@@ -472,9 +507,12 @@ const Header = () => {
 
                       <NavLink key={index} to={(item.id.startsWith("t") ? `search/title/${item.id}` : `search/celeb/${item.id}`)} className={`flex flex-row py-4 border-b-2  border-b-gray-500  px-2
                           hover:bg-dark-3 ${focusedIndex === index ? 'bg-n-1' : ''}`}
-                        onClick={() => setSearchQuery(false)} 
-                        onContextMenu={()=>{
-                          
+                        onClick={() =>{ 
+
+                          enablePageScroll();
+                          setSearchQuery(false)}}
+                        onContextMenu={() => {
+
                         }}
 
                       >
@@ -522,15 +560,12 @@ const Header = () => {
 
                 <NavLink to={`/searchResults/${input}`} state={{ searchResults }}
                   onClick={() => {
-                    
-                    setSearchQuery(false);
-                    handleClose();
+
+                    handleSeeAll()
 
                   }
-                  } onContextMenu={()=>{
-                    
-                  }}
-                  >{`See All Results for "${input}"`}</NavLink>
+                  }
+                >{`See All Results for "${input}"`}</NavLink>
               </div>
 
 
@@ -560,10 +595,10 @@ const Header = () => {
 
 
         </div>
-      </OutsideClickHandler>
+      </OutsideClickHandler >
 
       <AuthModal isOpen={modalOpen} onClose={closeAuthModal} />
-    </div>
+    </div >
   );
 };
 

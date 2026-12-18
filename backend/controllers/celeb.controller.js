@@ -50,7 +50,7 @@ const celebController = async (req, res) => {
         ];
 
         // Fetch all APIs in parallel
-        const responses = await Promise.allSettled(
+        const responses = await Promise.all(
             requests.map(async (request) => {
 
 
