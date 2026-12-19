@@ -26,7 +26,7 @@ const AutoComplete = async (req, res) => {
 
         return res.status(200).json(data)
 
-    } catch (error) {
+    } catch (err) {
 
         console.error("AXIOS ERROR:", err.response?.data || err.message);
 

@@ -10,6 +10,7 @@ export const useAutoCompleteData = (input) => {
             queryKey :["autoComplete",input],
             queryFn : async () => {
                 const data = await AutoComplete(input);
+                console.log(data,"HOOKS AUTOCOMPLETE")
                 return data;
             },
 

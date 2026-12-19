@@ -40,6 +40,8 @@ const Header = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [searchQuery, setSearchQuery] = useState(false);
   const [modalOpen, setModalOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
 
   const location = useLocation();
 
@@ -72,14 +74,21 @@ const Header = () => {
 
       if (input?.trim() !== "") {
 
-          const {
-            data: data,
-            isLoading: loading,
-            error : error
-          } = useAutoCompleteData(input);
+          // const {
+          //   data: data,
+          //   isLoading: loading,
+          //   error : error
+          // } = useAutoCompleteData(input);
+
+          useAutoCompleteData(input).then(
+            data => setSearchResults(data),
+            isLoading => setLoading(isLoading),
+            error => setError(error),
+
+          )
 
 
-          console.log(data,"HEADER AUTO COMPLETE")
+          console.log(searchResults,"HEADER AUTO COMPLETE")
 
       }
 
