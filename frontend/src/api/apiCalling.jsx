@@ -1,17 +1,18 @@
 
 import axios from "axios";
 
-export const AutoComplete = async (input) => {
+export const AutoComplete = async (input, signal) => {
 
 
-	
+
 	//Api Call 
-
-
 	try {
 
-
-		const response = await axios.get(`${import.meta.env.VITE_AUTOCOMPLETE_URL}/${input}`);
+		const response = await axios.get(`${import.meta.env.VITE_AUTOCOMPLETE_URL}/${input}`,
+			{
+				signal
+			}
+		);
 
 		const data = await response.data;
 

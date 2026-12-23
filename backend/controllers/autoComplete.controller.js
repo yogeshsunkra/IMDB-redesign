@@ -6,8 +6,8 @@ const AutoComplete = async (req, res) => {
 
     try {
 
-        const input = req.params;
-        console.log(input,"INPUT");
+        const input = req.params.input;
+    
 
 
         const options = {

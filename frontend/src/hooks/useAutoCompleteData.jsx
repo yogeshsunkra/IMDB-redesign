@@ -7,16 +7,23 @@ import { AutoComplete } from "src/api/apiCalling";
 export const useAutoCompleteData = (input) => {
 
     return useQuery({
-            queryKey :["autoComplete",input],
-            queryFn : async () => {
-                const data = await AutoComplete(input);
-                console.log(data,"HOOKS AUTOCOMPLETE")
-                return data;
-            },
+        queryKey: ["autoComplete", input],
+        queryFn: async ({signal}) => {
+            const data = await AutoComplete(input,signal);
 
-            staleTime: 30 * 60 * 1000,
 
-        });
-    
+            return data?.d;
+        },
+
+        enabled: Boolean(input?.trim()),
+
+        staleTime: 5 * 60 * 1000,
+
+        gcTime: 10 * 60 * 1000,
+
+        retry: false
+
+    });
+
 
 }

@@ -7,7 +7,7 @@ const Button = lazy(() => (
   import("./Button")
 ))
 
-import { AutoComplete } from "src/api/apiCalling.jsx"
+
 
 const HamburgerMenu = lazy(() => import("react-icons/rx").then((module) => ({ default: module.RxHamburgerMenu })));
 const SearchIcon = lazy(() => import("react-icons/io5").then((module) => ({ default: module.IoSearch })));
@@ -23,7 +23,7 @@ const LazyIcon = ({ icon: Icon, className }) => (
 );
 import { menuItems } from "../constants/data.jsx";
 
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import OutsideClickHandler from "react-outside-click-handler";
 import { useAutoCompleteData } from "src/hooks/useAutoCompleteData.jsx";
 
@@ -37,15 +37,36 @@ const Header = () => {
   const [activeIndex, setActiveIndex] = useState('');
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [input, setInput] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
+  
   const [searchQuery, setSearchQuery] = useState(false);
   const [modalOpen, setModalOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(false)
+  const [debouncedInput, setDebouncedInput] = useState('');
+
 
   const location = useLocation();
 
-  const navigate = useNavigate();
+
+
+
+  useEffect(() => {
+
+    const timer = setTimeout(() => {
+
+      setDebouncedInput(input?.trim() || "")
+
+    }, 500)
+
+    return () => clearTimeout(timer)
+
+  }, [input])
+
+
+    const {
+    data: searchResults,
+    isLoading: loading,
+    error: error
+  } = useAutoCompleteData(debouncedInput);
+
 
 
 
@@ -60,56 +81,27 @@ const Header = () => {
 
     if (input?.trim() === "") {
       setSearchQuery(false);
+      setDebouncedInput('');
       enablePageScroll();
     }
     else {
-      
+
       setSearchQuery(true);
     }
 
 
 
-    const timer = setTimeout(() => {
-
-
-      if (input?.trim() !== "") {
-
-          // const {
-          //   data: data,
-          //   isLoading: loading,
-          //   error : error
-          // } = useAutoCompleteData(input);
-
-          useAutoCompleteData(input).then(
-            data => setSearchResults(data),
-            isLoading => setLoading(isLoading),
-            error => setError(error),
-
-          )
-
-
-          console.log(searchResults,"HEADER AUTO COMPLETE")
-
-      }
-
-    }, 500)
-
-
-
-    return () => clearTimeout(timer);
-
-
   }, [input])
 
 
-  useEffect(() => {
-    console.log("INPUT CHANGED:", input);
-  }, [input]);
+  // useEffect(() => {
+  //   console.log("INPUT CHANGED:", input);
+  // }, [input]);
 
 
-  useEffect(() => {
-    console.log("PATH CHANGED:", location.pathname);
-  }, [location.pathname]);
+  // useEffect(() => {
+  //   console.log("PATH CHANGED:", location.pathname);
+  // }, [location.pathname]);
 
   const toggleNavbar = () => {
     if (openNavigation) {
@@ -305,7 +297,8 @@ const Header = () => {
                               onClick={() => {
 
                                 enablePageScroll();
-                              setSearchQuery(false) }}
+                                setSearchQuery(false)
+                              }}
 
                             >
                               <div className="mr-4  bg-dark-4 rounded-md overflow-hidden flex items-center justify-center aspect-[2/3]" >
@@ -516,10 +509,11 @@ const Header = () => {
 
                       <NavLink key={index} to={(item.id.startsWith("t") ? `search/title/${item.id}` : `search/celeb/${item.id}`)} className={`flex flex-row py-4 border-b-2  border-b-gray-500  px-2
                           hover:bg-dark-3 ${focusedIndex === index ? 'bg-n-1' : ''}`}
-                        onClick={() =>{ 
+                        onClick={() => {
 
                           enablePageScroll();
-                          setSearchQuery(false)}}
+                          setSearchQuery(false)
+                        }}
                         onContextMenu={() => {
 
                         }}
