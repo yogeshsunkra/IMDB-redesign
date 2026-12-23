@@ -496,7 +496,7 @@ const Header = () => {
 
             {/* Drop Down Search Results Mobile */}
 
-            <div className={` ${searchQuery ? "block" : "hidden"} absolute flex flex-col top-11 w-full bg-dark-4 bg-opacity-30 backdrop-blur-xl text-white  h-[70svh] overflow-y-scroll z-[110] `} style={{
+            <div className={` ${searchQuery ? "block" : "hidden"} absolute flex flex-col top-11 w-full bg-dark-4 bg-opacity-30 backdrop-blur-xl text-white  h-[40svh] overflow-y-scroll z-[110] `} style={{
               scrollbarWidth: "none"
             }}>
 

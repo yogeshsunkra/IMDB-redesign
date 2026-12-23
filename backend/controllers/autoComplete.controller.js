@@ -1,8 +1,7 @@
 
 import axios from "axios";
 
-const AutoComplete = async (req, res) => {
-
+const autoComplete = async (req, res) => {
 
     try {
 
@@ -41,5 +40,5 @@ const AutoComplete = async (req, res) => {
 
 }
 
-export default AutoComplete;
+export default autoComplete;
 

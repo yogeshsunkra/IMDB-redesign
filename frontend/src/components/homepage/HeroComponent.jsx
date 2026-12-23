@@ -130,7 +130,7 @@ const HeroComponent = () => {
 
                                 <Skeleton loading={isLoading} className="w-[30%] h-max rounded-tl-none rounded-2xl overflow-hidden" skeletonClass=" aspect-[2/3]">
                                     <NavLink to={(`/search/title/${currentItem?.id}`)}>
-                                        <img key={currentItem?.id} src={currentItem?.image || MovieAlt} alt={currentItem?.title} className="w-full aspect-[2/3] object-cover items-center" loading="lazy" />
+                                        <img key={currentItem?.id} src={currentItem?.image || MovieAlt} alt={currentItem?.title} className="w-full aspect-[2/3] object-cover items-center bg-dark-4" loading="lazy"  />
                                     </NavLink>
 
                                 </Skeleton>
@@ -213,7 +213,7 @@ const HeroComponent = () => {
                                 <div key={`${e?.id || index}-${activeIndex}`} className="w-full h-max flex z-50 backdrop-blur-3xl shadow-md bg-gradient-to-br from-dark-4 via-dark-3 to-dark-4/50 rounded-2xl overflow-hidden bg-opacity-30 hero-up-next-card" style={{ animationDelay: `${index * 80}ms` }}>
 
                                     <Skeleton loading={isLoading} className="w-[55%] h-max rounded-md rounded-tl-none overflow-hidden aspect-[2/3]">
-                                        <img src={e?.image || MovieAlt} alt="IMAGE" className="w-full aspect-[2/3.5] object-cover" />
+                                        <img src={e?.image || MovieAlt} alt="IMAGE" className="w-full aspect-[2/3.5] object-cover bg-dark-4" />
                                     </Skeleton>
                                     <div className="flex flex-col w-full h-full 
                          gap-2 p-2">
