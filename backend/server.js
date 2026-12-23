@@ -19,6 +19,7 @@ app.use(express.json());
 
 app.use(cors({
   origin: [
+    'https://imdb-redesign-mu.vercel.app',
     process.env.FRONTEND_URL,
     'http://localhost:5173',
     
